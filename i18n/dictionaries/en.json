@@ -1,0 +1,55 @@
+{
+  "site": {
+    "name": "Trust Trade",
+    "description": "A clearer view of the trading groups landscape.",
+    "status": "Coming Soon"
+  },
+  "nav": {
+    "home": "Home",
+    "skipToContent": "Skip to main content",
+    "languageSwitcherLabel": "Change language"
+  },
+  "languages": {
+    "ar": "العربية",
+    "en": "English"
+  },
+  "states": {
+    "loading": "Loading…",
+    "empty": "Nothing to show yet.",
+    "notFound": {
+      "title": "Page not found",
+      "body": "The page you are looking for does not exist.",
+      "home": "Go to the home page"
+    },
+    "error": {
+      "title": "Something went wrong",
+      "body": "An unexpected problem occurred. Please try again.",
+      "retry": "Try again",
+      "home": "Go to the home page"
+    }
+  },
+  "errors": {
+    "invalidInput": "Some of the information entered is not valid.",
+    "notSignedIn": "You need to sign in to continue.",
+    "notAllowed": "You do not have permission to do this.",
+    "notFound": "The requested item was not found.",
+    "conflict": "This change conflicts with another one. Refresh and try again.",
+    "temporarilyUnavailable": "The service is temporarily unavailable. Please try again later.",
+    "unexpected": "An unexpected problem occurred. Please try again."
+  },
+  "forms": {
+    "errorPrefix": "Error:",
+    "required": "This field is required."
+  },
+  "plurals": {
+    "items": {
+      "one": "{count} item",
+      "other": "{count} items"
+    }
+  },
+  "meta": {
+    "title": "Trust Trade",
+    "titleTemplate": "%s | Trust Trade",
+    "description": "A clearer view of the trading groups landscape."
+  }
+}

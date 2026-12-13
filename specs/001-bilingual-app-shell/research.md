@@ -42,6 +42,8 @@ Status labels follow `docs/DEVELOPMENT_PHASES.md`: **[P]** proposed, **[U]** unr
 - **Redirect status**: temporary (307) because the target depends on the visitor's cookie.
 - **Alternatives**: domain-based routing (rejected in Spec Q1); `Accept-Language` negotiation (rejected by Product Lead).
 
+**Implementation finding (2026-12-13)**: with two root layouts, an unmatched path under a language (`/ar/x`) does not reach `app/[lang]/not-found.tsx` by itself. A catch-all `app/[lang]/[...rest]/page.tsx` calls `notFound()` for it. The end-to-end tests confirm HTTP 404 for these paths and for the reserved route, so the `global-not-found.js` fallback was not needed.
+
 ## Decision 3 — Persisting the language choice (Spec FR-006)
 
 - **Decision [P]**: A single browser cookie `tt-lang` with value `ar` or `en`. Not HttpOnly because the switcher writes it in the browser. No other data. Not used for tracking.
@@ -61,6 +63,8 @@ Status labels follow `docs/DEVELOPMENT_PHASES.md`: **[P]** proposed, **[U]** unr
 - **Environment finding**: the Next docs say Vitest 5 and jsdom 31 need **Node 24.15 or later**. The local Node is **24.11.1**. Before installing, either the maintainers move to Node ≥ 24.15 (recommended: same release line, and the docs' own instruction), or a Vitest major whose `engines` accepts 24.11 is chosen. This must be checked against the registry at install time. The docs also require replacing `@types/node@^20` with `@types/node@24` for Vitest 5.
 - **Alternatives**: Jest (more setup for ESM/TypeScript), Cypress (no need for a second E2E tool). Not chosen: no requirement they serve better.
 - **Scope note**: the validation library (second half of D-10) is not needed by this Spec. It belongs to Spec 002.
+
+**Implementation record (2026-12-13)**: `package.json` sets `engines.node` to `>=24.15.0`. The development machine still runs Node 24.11.1; lint, build, unit and end-to-end tests pass on it, but it is below the declared minimum. The repository has no CI configuration yet.
 
 ## Decision 5 — Formatting and digits (D-02b resolved)
 

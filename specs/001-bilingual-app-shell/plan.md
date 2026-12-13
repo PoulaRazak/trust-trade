@@ -162,6 +162,20 @@ playwright.config.ts
 | 9 | A missing translation entry at runtime falls back to the Arabic text (default language), then to the English text, then to the product name, and is logged once per path (language and key path only). **Confirmed 2026-12-12**: Arabic first. | Product Lead | Implementation (US3) |
 | 10 | Checking that switching language keeps a partly filled form's content cannot be done here, because this Spec has no form. Verified by the first Spec that adds a form. | Spec that adds the first form | That Spec |
 
+## Status after implementation (2026-12-13)
+
+- Items 1, 2, 4, 5, 6, 8: decided and built. Item 6: the local Node upgrade is still pending (research Decision 4).
+- Item 9: built as confirmed (Arabic, then English, then product name; logged once).
+- Item 3: open. The former product name has not been supplied (T068). Blocks release.
+- Item 7: open. Legal review of the language cookie (D-09) blocks release.
+- Item 10: open until a Spec adds a form.
+
+**Constitution Check against the delivered code**: no violations found. Public copy is limited to the approved wording (I), the cookie holds only a validated language code (IV), no business rules in components (V), logical properties, locale resources and automated WCAG 2.2 AA scans (VI). VII and VI are not complete until the manual checks (T066) and the native Arabic review (T067) are done.
+
+**Differences from the plan**: a catch-all `app/[lang]/[...rest]/page.tsx` was added (research Decision 2), and attribute literals are blocked by `no-restricted-syntax` because `noAttributeStrings` also flags `className`, `lang`, `dir` and `role`.
+
+**Not verified**: the Tab-order test is skipped on WebKit and the iPhone profile, because this Windows WebKit build does not Tab to links. Check it on real Safari.
+
 ## Complexity Tracking
 
 No Constitution violations. Nothing to justify.
