@@ -229,7 +229,7 @@ These are **not decided** by this task list. Tasks proceed on the plan's stated 
 - [ ] T067 Have a native Arabic reader review every string in `i18n/dictionaries/ar.json` for correctness and neutrality; record the reviewer and date in `specs/001-bilingual-app-shell/checklists/manual-review.md`.
 - [ ] T068 Once the Product Lead supplies the former product name(s) (plan open item 3), add them to the forbidden-term scan in `tests/unit/source-scan.test.ts` and confirm zero occurrences across the repository (Spec SC-007). Blocked until the term is supplied.
 - [X] T069 Record that the Product Lead provided the Arabic and English `site.description` and `site.status` wording on 2026-12-12 and that `i18n/dictionaries/en.json` and `ar.json` match it exactly (Spec FR-024); record this in `specs/001-bilingual-app-shell/checklists/manual-review.md`. Blocks release.
-- [ ] T070 Commit any `AGENTS.md` update written by `next dev` together with this work, as the Constitution's Development Workflow requires.
+- [X] T070 Commit any `AGENTS.md` update written by `next dev` together with this work, as the Constitution's Development Workflow requires.
 - [X] T071 Update `specs/001-bilingual-app-shell/plan.md` "Open items" with the final status of each item and re-run the Constitution Check against the delivered code.
 
 ---
