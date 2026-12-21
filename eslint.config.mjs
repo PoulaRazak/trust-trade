@@ -7,6 +7,75 @@ const userFacingAttribute =
   "JSXAttribute[name.name=/^(aria-label|aria-description|aria-roledescription|aria-placeholder|aria-valuetext|alt|title|placeholder)$/]";
 const message = "User-facing attribute text must come from a dictionary.";
 
+// Layers and allowed imports (specs/002, contracts/layers-and-checks.md), as data.
+// Rows for the same files must use different rules, or the later one replaces the earlier.
+const KERNEL = "errors|validation|logging|boundary";
+// Alias imports of anything in the project other than the listed platform folders.
+const onlyPlatform = (folders) => `^@/(?!platform/(${folders})(/|$))`;
+// Parent-relative imports, which would get round the alias rules.
+const PARENT = "^\\.\\.(/|$)";
+
+export const layerRules = [
+  {
+    files: ["app/**", "components/**"],
+    deny: [
+      "^@/modules/(?![^/]+/(application|contracts)(/|$))",
+      "^@/platform/(db|config)(/|$)",
+      "^(\\.\\.?/)+([^/]+/)*(platform|modules)(/|$)",
+    ],
+    message: "Presentation uses application code, contracts and the shared kernel only.",
+  },
+  {
+    files: ["modules/*/application/**"],
+    deny: [
+      "^@/modules/(?![^/]+/contracts(/|$))",
+      "^@/(app|components|i18n)(/|$)",
+      "^@/platform/(db|config)(/|$)",
+      "^(\\.\\./)+(?!\\.\\./|(data|contracts)(/|$))",
+    ],
+    message: "Application code uses its own data and contracts, other modules' contracts and the kernel.",
+  },
+  {
+    files: ["modules/*/data/**"],
+    deny: [
+      onlyPlatform("db|errors|logging"),
+      "^(\\.\\./)+(?!\\.\\./|contracts(/|$))",
+    ],
+    message: "Data access uses platform/db, errors, logging and its own contracts.",
+  },
+  {
+    files: ["platform/db/**"],
+    deny: [onlyPlatform("db|config|errors|logging"), PARENT],
+    message: "platform/db uses platform/config, errors and logging only.",
+  },
+  {
+    files: ["platform/config/**"],
+    deny: [onlyPlatform("config|errors|logging"), PARENT],
+    message: "platform/config uses errors and logging only.",
+  },
+  {
+    files: ["platform/{errors,validation,logging,boundary}/**"],
+    deny: [onlyPlatform(KERNEL), PARENT],
+    message: "The shared kernel imports only itself and libraries.",
+  },
+  {
+    files: ["instrumentation.ts"],
+    deny: [onlyPlatform(`config|${KERNEL}`)],
+    message: "instrumentation.ts uses platform/config and the shared kernel only.",
+  },
+  {
+    files: ["proxy.ts"],
+    deny: ["^@/(platform|modules)(/|$)", "^\\./(platform|modules)(/|$)"],
+    message: "proxy.ts imports nothing shared.",
+  },
+];
+
+export const layerConfigs = (rows) =>
+  rows.map(({ files, deny, message, rule = "no-restricted-imports" }) => ({
+    files,
+    rules: { [rule]: ["error", { patterns: deny.map((regex) => ({ regex, message })) }] },
+  }));
+
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -27,6 +96,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  ...layerConfigs(layerRules),
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

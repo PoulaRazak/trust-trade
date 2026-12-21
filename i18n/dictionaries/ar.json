@@ -39,7 +39,14 @@
   },
   "forms": {
     "errorPrefix": "خطأ:",
-    "required": "هذا الحقل مطلوب."
+    "required": "هذا الحقل مطلوب.",
+    "validation": {
+      "required": "هذا الحقل مطلوب.",
+      "tooShort": "النص أقصر من المطلوب.",
+      "tooLong": "النص أطول من المسموح.",
+      "invalidFormat": "الصيغة غير صحيحة.",
+      "invalidOption": "اختر أحد الخيارات المتاحة."
+    }
   },
   "plurals": {
     "items": {

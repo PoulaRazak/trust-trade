@@ -20,6 +20,12 @@ export default defineConfig({
     command: `npm run build && npm run start -- --port ${PORT}`,
     url: `http://localhost:${PORT}/ar`,
     reuseExistingServer: false,
+    // The server refuses to start without these. No page here reaches the database.
+    env: {
+      APP_ENV: process.env.APP_ENV ?? "local",
+      DATABASE_URL:
+        process.env.DATABASE_URL ?? "postgresql://USER:PASSWORD@localhost:5432/DATABASE",
+    },
     timeout: 300_000,
   },
 });

@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Trust Trade
 
-## Getting Started
+An independent platform for reviews and analytics of trading groups. Built with Next.js, in Arabic and English.
 
-First, run the development server:
+## Set up
+
+You need:
+
+- Node.js 24.15 or newer, with npm
+- Git
+- Docker, running (the local database)
+
+From a fresh clone:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+npm run check
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run check` runs lint, the production build (which includes the type check) and the unit tests. It is the same set that runs on every pull request. If it fails, the failing part names the problem and where it is.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Before opening a pull request, run everything CI runs that needs no browser:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run check:ci
+```
 
-## Learn More
+To run the application, copy `.env.example` to `.env.local` (ignored by git) and set `DATABASE_URL` to the `DB_URL` shown by `npx supabase status -o env` once the database is started. Then run `npm run dev` and open <http://localhost:3000>. The server refuses to start, naming the setting, if `APP_ENV` or `DATABASE_URL` is missing or malformed.
 
-To learn more about Next.js, take a look at the following resources:
+## Database
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Postgres runs locally in Docker through the Supabase CLI, which `npm ci` installs. No Supabase account is needed. The first start downloads the database image.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+|---|---|
+| `npm run db:start` | Starts the local database |
+| `npm run db:reset` | Rebuilds it from the migrations, then seeds |
+| `npm run db:new <name>` | Creates a new migration file |
+| `npm run db:stop` | Stops it |
+| `npm run test:db` | Runs the database tests (needs the database started) |
+| `npm run check:migrations` | Checks migration names, order and transactions against `origin/main` |
 
-## Deploy on Vercel
+Migrations live in `supabase/migrations/`, are wrapped in `begin;` and `commit;`, and are never edited once merged: a mistake is fixed by a new one. After pulling new migrations, run `npm run db:reset`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The local ports (54321 and 54322) use a default password, so do not run the database on a network you do not trust.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Environments
+
+| | `local` | `preview` | `production` |
+|---|---|---|---|
+| Store | Docker database on your machine | One shared preview database | Production database |
+| Credentials | Your ignored `.env.local` | The host's preview settings | The host's production settings |
+| Data | Synthetic only | Synthetic only | Real |
+| Rebuild | `npm run db:reset` at any time | From migrations, never copied from production | Forward-only, after review |
+
+Each environment has its own `DATABASE_URL`, and a value is never reused between them. Hosting is not chosen yet.
+
+The end-to-end tests are separate: `npm run test:e2e` (needs the Playwright browsers).
+
+More detail: [foundation quickstart](specs/002-platform-kernel-data-foundation/quickstart.md).

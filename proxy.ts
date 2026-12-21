@@ -7,12 +7,15 @@ export function proxy(request: NextRequest) {
     request.nextUrl.pathname,
     request.cookies.get(LANGUAGE_COOKIE)?.value,
   );
-  if (decision.kind === "pass") return;
+  // A fresh identifier for the logs, replacing anything the client sent.
+  const headers = new Headers(request.headers);
+  headers.set("x-request-id", crypto.randomUUID());
+  if (decision.kind === "pass") return NextResponse.next({ request: { headers } });
 
   const url = request.nextUrl.clone();
   if (decision.kind === "notFound") {
     url.pathname = RESERVED_NOT_FOUND_PATH;
-    return NextResponse.rewrite(url);
+    return NextResponse.rewrite(url, { request: { headers } });
   }
 
   // Temporary and uncacheable: the target depends on this visitor's cookie.

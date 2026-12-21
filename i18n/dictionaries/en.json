@@ -39,7 +39,14 @@
   },
   "forms": {
     "errorPrefix": "Error:",
-    "required": "This field is required."
+    "required": "This field is required.",
+    "validation": {
+      "required": "This field is required.",
+      "tooShort": "This is too short.",
+      "tooLong": "This is too long.",
+      "invalidFormat": "This is not in the expected format.",
+      "invalidOption": "Choose one of the available options."
+    }
   },
   "plurals": {
     "items": {

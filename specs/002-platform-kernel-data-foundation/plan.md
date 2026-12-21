@@ -152,8 +152,22 @@ Changed existing files: `eslint.config.mjs` (layer rules; shared with Spec 001's
 | 8 | ~~Node version for CI~~ **Decided 2026-12-12** with Spec 001 open item 6: Node 24.15 or newer; CI uses Node 24 | Maintainer | Dependency install |
 | 9 | Non-page routes (API handlers, authentication callbacks) and Spec 001's 404 rule | First Spec adding one | That Spec |
 | 10 | D-16 hosting target and region, log retention and log access | Product Lead | Phase 7 or before production |
-| 11 | Whether Next resolves `import "server-only"` without installing the package, and the Vitest alias needed for tests | Implementer | T-level spike |
-| 12 | Pin policy for GitHub Actions: first-party actions by major tag; any third-party action by commit SHA | Maintainer | CI creation |
+| 11 | ~~`server-only` resolution and Vitest alias~~ **Settled 2026-12-14**: Next resolves it without the package; Vitest aliases it to an empty module. | Implementer | Done |
+| 12 | ~~Pin policy for GitHub Actions~~ **Applied 2026-12-14**: only first-party actions, at `@v7`; a test enforces the rule. | Maintainer | Done |
+
+Status on 2026-12-14: items 5, 6, 7, 9 and 10 are still open. For item 7, the `e2e` job runs Chromium on pull requests and on `main`; the full browser matrix is not run in CI.
+
+### Constitution Check against the delivered code (2026-12-14)
+
+| Principle | Result |
+|---|---|
+| I to III | Pass. No public copy beyond five form messages; no score, identity or analyzer structure (name search and catalog test). |
+| IV | Pass. Server-only secrets with three automatic checks, strict validation that never rewrites input, parameterized queries, default deny, approved-field logging. Table policies belong to the Specs that add tables. |
+| V | Pass. Layers enforced by lint. New dependencies: `zod`, `postgres`, `supabase` (development). |
+| VI | Pass. New messages are in both dictionaries. |
+| VII | Pass locally (unit, database and end-to-end tests). CI has not run yet. |
+| VIII | Pass. `modules/` holds only `README.md`; `public` has no tables. |
+| IX | Differences from the contracts are recorded in `research.md`, "Implementation record". |
 
 ## Complexity Tracking
 

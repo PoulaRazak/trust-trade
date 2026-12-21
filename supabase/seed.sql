@@ -1,0 +1,3 @@
+-- Seed data is synthetic only: no real person, contact detail or credential
+-- (data-model.md, Environment.Data). Used by the local and preview stores.
+-- Empty until a later Spec creates a table.
