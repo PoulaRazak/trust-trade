@@ -154,3 +154,20 @@ Recorded 2026-12-12 from the Product Lead and maintainer answers (task T002).
 | Separation of duties | Zod validates data. postgres.js communicates with the database. Neither does the other's job |
 | Docker | Accepted on every maintainer machine |
 | GitHub required status checks on `main` | **No or not sure.** Recorded as a risk: the workflow runs on every pull request, but GitHub may not block a failing merge until the plan or repository visibility supports it. The owner decides the remedy (task T062) |
+
+## Implementation record
+
+Recorded 2026-12-14.
+
+- **T001, installed Next.js docs re-read**: no difference from the facts above. `register()` runs in every runtime (the Node check is needed), and request headers are forwarded with `NextResponse.next({ request: { headers } })` (and the same option on `rewrite`).
+- **Open item 11, `server-only`**: not installed. A build with `import "server-only"` in `instrumentation.ts` passes, and the Next.js data security guide says Next handles the import itself. Vitest maps it to `tests/fixtures/empty-module.ts`.
+- **Installed versions**: `zod` 4.6.7, `postgres` 4.3.0, `supabase` CLI 3.6.0 (pinned exactly).
+- **CLI 3.x difference**: `supabase init` now writes `config.jsonc`. `config.toml` is still read, so this Spec keeps the `config.toml` the tasks name, written by hand.
+- **T038 spike**: `next build` does not run `register()`, so CI needs no placeholder settings.
+- **Refusing to start (FR-014)**: in Next 16.5.1 a throwing `register()` leaves `next start` running and answering 500. `platform/config` therefore ends the process (`requireServerEnv`).
+- **Build-output scan**: it also reads prerendered pages (`.next/server/app/**/*.{html,rsc,body}`). The sentinel drill leaked only into those, not into `.next/static/`. It searches for `DATABASE_URL` and the sentinel; `APP_ENV` and `LOG_LEVEL` are not secrets, and words such as `production` would always match.
+- **Layer table**: `platform/db` may import `platform/config` (the contract's table omits it, but `getSql` reads `DATABASE_URL` through `loadServerEnv`). Parent-relative imports are forbidden inside `platform/`. Inside a module, other folders are reached relatively, never through `@/`.
+- **Database errors**: the shared kernel cannot import `platform/db`, so `toAppError` does not call `mapDbError`. `checkDatabase` and `withTransaction` map their own failures; a module's `data` code maps any other query (stated in `modules/README.md`).
+- **No-transform scan**: it also fails on `.overwrite(`, `.preprocess(`, `z.coerce`, `z.object(` and `z.looseObject(`, since a nested non-strict object would silently drop keys.
+- **Baseline**: the API roles are `anon`, `authenticated` and `service_role`. EXECUTE for `PUBLIC` on new functions is revoked too.
+- **Local database**: `db:start` excludes the API gateway (`-x kong`). CI passes `--agent no` to the CLI so its output does not depend on who runs it.

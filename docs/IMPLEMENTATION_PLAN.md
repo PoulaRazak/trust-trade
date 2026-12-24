@@ -18,8 +18,9 @@ This document is the cross-cutting technical frame those per-feature plans will 
 
 ### 0.1 Missing prerequisite: no approved product specification
 
-**No approved product specification exists in this repository.** There is no `specs/` directory, no
-`spec.md`, and `docs/` was empty before this file. Principle IX forbids implementation before a reviewed,
+**No approved product specification exists in this repository.** `specs/` holds only two foundation specs,
+both marked Draft: [001](../specs/001-bilingual-app-shell/spec.md) and
+[002](../specs/002-platform-kernel-data-foundation/spec.md). Neither covers an MVP feature. Principle IX forbids implementation before a reviewed,
 approved spec, and forbids inventing product decisions.
 
 Consequences for this plan:
@@ -854,10 +855,10 @@ Marked per Principle IX. Items marked **Blocker** gate the milestone named; none
 |---|---|---|---|
 | **D-00** | Approved product specs for the three MVP features | Product Lead | **G0 (everything)** |
 | D-01 | Evidence levels L1–L4: adopt or not; criteria. Methodologies and data sources for Group, Review and Trading Performance Analysis; where performance data comes from | Product Lead | M5, D4/B5 |
-| D-02 | Default locale and locale URL strategy; numeral system (`TODO(DEFAULT_LOCALE)`) | Product Lead | F1 |
+| D-02 | Default locale and locale URL strategy; numeral system. **Resolved 2026-12-12**: Arabic default, language prefix in the path, Western digits ([Spec 001](../specs/001-bilingual-app-shell/spec.md)) | Product Lead | F1 |
 | D-03 | i18n solution selection (technical, to be justified in plan) | Tech lead | F1 |
 | D-04 | Auth methods/providers and account flows | Product Lead + Tech | B2, F3 |
-| D-04b | Adopt Supabase vs. alternative Postgres stack | Tech lead, ADR | D0/B0 |
+| D-04b | Adopt Supabase vs. alternative Postgres stack. **Resolved 2026-12-12**: Supabase ([Spec 002 plan](../specs/002-platform-kernel-data-foundation/plan.md)) | Tech lead, ADR | D0/B0 |
 | D-05 | Review rules: who may review, one-per-group, edit/withdraw, effect of edits/evidence replacement on Verified, "under review" visibility, appeal/re-review, reviewer process (`TODO(VERIFICATION_PROCESS)`) | Product Lead | M3, M4 |
 | D-06 | Group creation, ownership establishment, listing consent; discovery filters and search; Arabic search needs | Product Lead | M2 |
 | D-07 | Neutral default sort; whether reviews carry ratings, and whether any aggregate may be shown (risk of a de-facto score under Principle III) | Product Lead | M2, M3 |

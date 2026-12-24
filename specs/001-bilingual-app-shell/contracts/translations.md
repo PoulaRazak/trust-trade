@@ -12,7 +12,7 @@ getDictionary(): Promise<Dictionary>        // server-only; reads `lang` via nex
 hasLocale(value: string): value is "ar" | "en"
 ```
 
-The Arabic loader is declared as returning `Dictionary`. A key present in English and missing in Arabic (or the reverse) fails `next build`.
+The Arabic loader is declared as returning `Dictionary`. A key present in English and missing in Arabic fails `next build`. The reverse, an extra Arabic key, is caught by the unit test.
 
 Routes outside `[lang]` (the `(system)` route group) call `loadDictionary("ar")` directly, because root params do not exist there.
 
@@ -22,7 +22,7 @@ Routes outside `[lang]` (the `(system)` route group) call `loadDictionary("ar")`
 
 | Rule | Enforced by |
 |---|---|
-| Same key paths in both files | TypeScript type + unit test |
+| Same key paths in both files (a plural entry counts as one key, because its categories differ by language) | TypeScript type + unit test |
 | Same placeholder names in both files (`{count}`, `{name}`) | Unit test |
 | Plural entries: Arabic has `zero one two few many other`; English has `one other` | Unit test using `Intl.PluralRules` category lists |
 | No empty strings | Unit test |
@@ -32,7 +32,7 @@ Routes outside `[lang]` (the `(system)` route group) call `loadDictionary("ar")`
 
 ## Client-side subset
 
-Client components never import a full dictionary. `app/[lang]/layout.tsx` passes only these groups to `MessagesProvider`: `states.error`, `nav.languageSwitcherLabel`, `languages`, and any key a later client component declares it needs. Components read them through `useMessages()`.
+Client components never import a full dictionary, with one exception: `app/global-error.tsx` replaces the failed root layout, so it has no provider and imports both files. `app/[lang]/layout.tsx` passes only these groups to `MessagesProvider`: `states.error`, `nav.languageSwitcherLabel`, `languages`, and any key a later client component declares it needs. Components read them through `useMessages()`.
 
 ## Metadata
 

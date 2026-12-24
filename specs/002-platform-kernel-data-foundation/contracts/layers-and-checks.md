@@ -50,12 +50,13 @@ Allowed imports (everything else is forbidden):
 | `app/**`, `components/**` | `modules/*/application`, `modules/*/contracts`, shared kernel, `i18n`, `components` |
 | `modules/<m>/application/**` | Own `data`, own `contracts`, other modules' `contracts`, shared kernel |
 | `modules/<m>/data/**` | `platform/db`, own `contracts`, `platform/errors`, `platform/logging` |
-| `platform/db/**`, `platform/config/**` | `platform/errors`, `platform/logging` |
+| `platform/db/**` | `platform/config`, `platform/errors`, `platform/logging` |
+| `platform/config/**` | `platform/errors`, `platform/logging` |
 | Shared kernel | Each other and standard libraries |
-| `instrumentation.ts`, `proxy.ts` (root files) | `instrumentation.ts`: `platform/config` and the shared kernel; `proxy.ts` imports nothing shared |
+| `instrumentation.ts`, `proxy.ts` (root files) | `instrumentation.ts`: `platform/config` and the shared kernel; `proxy.ts`: the `i18n` routing helpers only, nothing from `platform` or `modules` |
 
 Enforcement:
-- One table in `eslint.config.mjs`, applied with `no-restricted-imports`. Alias imports (`@/...`) and relative parent imports (`../`) across top-level folders are both restricted.
+- One table in `eslint.config.mjs`, applied with `no-restricted-imports`. Alias imports (`@/...`) and relative parent imports (`../`) across top-level folders are both restricted, as are `import()` calls and indirect paths such as `./../x` or `a/../x`.
 - Test (`tests/unit/platform/layers.test.ts`): lints fixture sources with virtual file paths and expects an error for each forbidden import, for example `app/x.tsx` importing `@/platform/db`, `components/y.tsx` importing `@/modules/groups/data/queries`, and `platform/errors/z.ts` importing `@/app/page`.
 - **Analyzer independence rule (FR-025)**: not added now. The table is data; the rule "`modules/analyzer-*` must not import each other" is one more row, and a test adds a temporary row to prove it is enforced. No analyzer folder is created in this Spec.
 

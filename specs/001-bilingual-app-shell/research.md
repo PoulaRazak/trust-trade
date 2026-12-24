@@ -66,6 +66,8 @@ Status labels follow `docs/DEVELOPMENT_PHASES.md`: **[P]** proposed, **[U]** unr
 
 **Implementation record (2026-12-13)**: `package.json` sets `engines.node` to `>=24.15.0`. The development machine still runs Node 24.11.1; lint, build, unit and end-to-end tests pass on it, but it is below the declared minimum. The repository has no CI configuration yet.
 
+**Update (2026-12-24)**: the development machine now runs Node 24.22.3, which meets the declared minimum. CI uses Node 24.
+
 ## Decision 5 — Formatting and digits (D-02b resolved)
 
 - **Decision [P]**: Wrapper helpers over `Intl` using Western digits in both languages: language tags `ar-u-nu-latn` and `en` (with explicit `numberingSystem: "latn"` where supported).

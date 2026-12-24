@@ -122,7 +122,7 @@ are visible and approvable rather than silent:
 | **Main work** | **[C]** Specs must be approved before implementation (Principle IX). **[P]** Approve Roadmap, Implementation Plan and this document. **[P]** Record technical decisions as ADRs (D-03, D-04b, D-10 and others, each justified in the first plan that needs it, per Constitution). **[U]** Obtain Product Lead decisions listed below. |
 | **Frontend / Backend / Database** | None. No code or schema in this phase. |
 | **Dependencies** | None. |
-| **Decisions needed before Phase 1** | D-02 default locale and URL strategy · D-03 i18n solution · D-04b Supabase vs. alternative · D-10 test runner and validation library · D-12 visual direction, Arabic font strategy, accessibility target · D-16 hosting target and region |
+| **Decisions needed before Phase 1** | D-02 default locale and URL strategy (resolved) · D-03 i18n solution · D-04b Supabase vs. alternative (resolved) · D-10 test runner and validation library · D-12 visual direction, Arabic font strategy, accessibility target · D-16 hosting target and region |
 | **Expected outcome** | This document approved; decisions above resolved or explicitly deferred with an approved fallback; ADRs accepted for the technical ones. |
 
 **Specs:** none. Phase 0 outputs are approvals and decision records, not a feature.
@@ -328,16 +328,16 @@ integrity tests are built in Phases 1–6**, not first introduced here.
 
 ## 5. Blocking decisions by phase
 
-IDs and owners are from `IMPLEMENTATION_PLAN.md` §6. **None are resolved or decided here.**
+IDs and owners are from `IMPLEMENTATION_PLAN.md` §6. None are decided here; decisions resolved elsewhere link to their record.
 
 | Decision | Summary | Blocks |
 |---|---|---|
 | **D-00** | Approved Specs (see the G0 question in Phase 0) | Every phase, per Spec |
 | D-01 | Evidence levels L1–L4; analyzer methodologies; performance data source | **Phase 6** (hard gate) |
-| D-02 | Default locale, URL strategy, numeral system | Phase 1 |
+| D-02 | Default locale, URL strategy, numeral system. **Resolved 2026-12-12**: Arabic default, language prefix in the path, Western digits ([Spec 001](../specs/001-bilingual-app-shell/spec.md)) | Phase 1 |
 | D-03 | i18n solution (technical) | Phase 1 |
 | D-04 | Auth methods and account flows | Phase 2 |
-| D-04b | Supabase vs. alternative (technical) | Phase 1 |
+| D-04b | Supabase vs. alternative (technical). **Resolved 2026-12-12**: Supabase ([Spec 002 plan](../specs/002-platform-kernel-data-foundation/plan.md)) | Phase 1 |
 | D-05 | Review and verification rules: who reviews, one-per-group, edit/withdraw, effect on Verified, "under review" visibility, appeal, reviewer process | Phases 4, 5 |
 | D-06 | Group creation, ownership, listing consent, filters, Arabic search | Phase 3 |
 | D-07 | Neutral default sort; ratings; any aggregate | Phases 3, 4, 6.3 |

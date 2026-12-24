@@ -189,7 +189,7 @@ From Constitution v2.0.1. These are boundaries on every phase.
 |---|---|
 | Project foundation | Fresh Next.js scaffold. `app/` still holds the default starter page and layout. No product code, modules, tests, database, authentication or deployment configuration exists. |
 | Constitution | v2.0.1 ratified |
-| Product specifications | **Not approved. None exist yet.** There is no `specs/` directory. |
+| Product specifications | **None exist yet for the MVP features.** Two foundation specs exist, both marked Draft: [001](../specs/001-bilingual-app-shell/spec.md) and [002](../specs/002-platform-kernel-data-foundation/spec.md). |
 | Planning documents | `docs/IMPLEMENTATION_PLAN.md` is drafted, awaiting owner approval |
 | Implementation | **Not started** |
 

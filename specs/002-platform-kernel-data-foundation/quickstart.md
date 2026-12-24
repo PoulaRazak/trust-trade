@@ -14,7 +14,7 @@ How to run the foundation's checks and prove each Spec requirement. Commands bec
 
 ```text
 npm ci
-copy .env.example .env.local        # then fill in the local values; never commit .env.local
+cp .env.example .env.local          # then fill in the local values; never commit .env.local
 npm run db:start
 npm run db:reset
 ```
@@ -37,7 +37,7 @@ Introduce each problem, confirm the named check fails with a message that names 
 
 | Drill | Expected failing check |
 |---|---|
-| Add an unused variable or break a lint rule in a `.ts` file | `npm run lint` names the file and rule |
+| Break a lint rule that is an error, such as using `any`, in a `.ts` file (an unused variable alone is only a warning) | `npm run lint` names the file and rule |
 | Assign a string to a number in `platform/errors/` | `npm run build` reports the type error and location |
 | Change an expected value in a unit test | `npm run test` names the test |
 | In `app/`, import `@/platform/db` | Layers test fails and names the import |
