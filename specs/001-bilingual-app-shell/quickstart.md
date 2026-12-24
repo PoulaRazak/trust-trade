@@ -38,8 +38,8 @@ Expected outcomes, mapped to the Spec:
 | `/fr`, `/fr/x`, `/about`, `/unsupported-route`: HTTP 404, not-found page in Arabic (`lang="ar" dir="rtl"`) with a way home, never blank, regardless of cookie | FR-008 |
 | `/missing.txt`: HTTP 404, URL unchanged, not rewritten to `/unsupported-route` (file request); `/favicon.ico` still 200 | FR-008 scope |
 | `/ar/does-not-exist`, `/en/does-not-exist`: HTTP 404, translated not-found page in the prefix's language with a way home | FR-017 |
-| Forced render error: translated error page, no stack trace, message, or identifier | FR-017, FR-018 |
-| Slow route: translated loading state; empty state component renders | FR-017 |
+| Render error: translated error page, no stack trace, message, or identifier. Checked by the component test `tests/unit/error-boundary.test.tsx`; no test-only production route exists | FR-017, FR-018 |
+| Translated loading and empty states. Checked by the component test `tests/unit/state-message.test.tsx`; no test-only slow route exists | FR-017 |
 | Axe scan, WCAG 2.2 AA tags, both languages, both colour schemes, zero critical or serious issues | FR-015, SC-004 |
 | Tab order: skip link first, order follows reading direction, focus always visible | FR-014 |
 | Widths 320, 375, 768, 1024, 1440, 1920: no horizontal overflow, in both directions | FR-016, SC-005 |
