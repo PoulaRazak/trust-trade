@@ -26,7 +26,9 @@ The Product Lead provided `site.description` and `site.status` in Arabic and Eng
 - [ ] Every dictionary entry read in both languages: no recommendation, ranking, score or profitability wording
 - [ ] Tab order on real Safari (macOS and iOS)
 
-## Native Arabic review of `ar.json` (T067), pending
+## Native Arabic review of `ar.json` (T067)
 
-Reviewer:
-Date:
+Reviewer: Poula Razak
+Date: 2026-12-24
+
+Result: approved, no changes requested.

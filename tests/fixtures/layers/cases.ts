@@ -24,6 +24,10 @@ export const FORBIDDEN: [string, string][] = [
   ["proxy.ts", "@/platform/logging"],
   ["proxy.ts", "./platform/logging"],
   ["instrumentation.ts", "@/platform/db"],
+  ["instrumentation.ts", "./platform/db"],
+  ["platform/errors/z.ts", "./../db/client"],
+  ["modules/groups/application/a.ts", "../data/../../reviews/data/queries"],
+  ["modules/groups/data/q.ts", "../contracts/../../reviews/data/queries"],
 ];
 
 export const ALLOWED: [string, string][] = [
@@ -42,4 +46,5 @@ export const ALLOWED: [string, string][] = [
   ["platform/db/c.ts", "@/platform/errors"],
   ["platform/boundary/h.ts", "@/platform/logging"],
   ["instrumentation.ts", "@/platform/config"],
+  ["instrumentation.ts", "./platform/config"],
 ];

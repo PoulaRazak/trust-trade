@@ -7,7 +7,7 @@ export function sourceFiles(...roots: string[]): string[] {
     if (!statSync(root).isDirectory()) return [root];
     return readdirSync(root)
       .flatMap((name) => sourceFiles(`${root}/${name}`))
-      .filter((path) => /\.(tsx?|mjs)$/.test(path));
+      .filter((path) => /\.[cm]?[jt]sx?$/.test(path));
   });
 }
 

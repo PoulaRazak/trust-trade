@@ -103,6 +103,14 @@ export async function fingerprint(sql: Sql) {
     functions: sql`select n.nspname, p.proname, pg_get_functiondef(p.oid) as definition
       from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname not in ${skip} and p.prokind = 'f' order by 1, 2, 3`,
+    relationAccess: sql`select n.nspname, c.relname, c.relkind::text, c.relacl::text,
+      c.relforcerowsecurity, pg_get_userbyid(c.relowner) as owner
+      from pg_class c join pg_namespace n on n.oid = c.relnamespace
+      where n.nspname not in ${skip} and c.relkind in ('r', 'p', 'v', 'm', 'S') order by 1, 2`,
+    functionAccess: sql`select n.nspname, p.proname, pg_get_function_identity_arguments(p.oid) as args,
+      p.proacl::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+      where n.nspname not in ${skip} order by 1, 2, 3`,
+    extensions: sql`select extname from pg_extension order by 1`,
     triggers: sql`select c.relname, t.tgname, pg_get_triggerdef(t.oid) as definition
       from pg_trigger t join pg_class c on c.oid = t.tgrelid where not t.tgisinternal order by 1, 2`,
     eventTriggers: sql`select evtname, evtevent, evtenabled, evttags::text

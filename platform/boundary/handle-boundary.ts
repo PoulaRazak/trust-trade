@@ -1,5 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 import {
+  ERROR_KINDS,
   logLevelFor,
   toAppError,
   toPublicError,
@@ -10,8 +11,12 @@ import { requestLogger } from "@/platform/logging";
 
 function isResult<T>(value: Result<T> | T): value is Result<T> {
   if (typeof value !== "object" || value === null || !("ok" in value)) return false;
-  return value.ok === true ? "data" in value : value.ok === false && "error" in value;
+  // Any `ok: false` is a failure, so a malformed one is never reported as success.
+  return value.ok === false || (value.ok === true && "data" in value);
 }
+
+const safeError = (error: PublicError | null | undefined): PublicError =>
+  error && ERROR_KINDS.includes(error.kind) ? toPublicError(error) : { kind: "unexpected" };
 
 async function failure(event: string, error: PublicError) {
   const log = await requestLogger();
@@ -30,7 +35,7 @@ export async function handleBoundary<T>(
   try {
     const value = await fn();
     if (!isResult(value)) return { ok: true, data: value };
-    return value.ok ? value : failure(event, value.error);
+    return value.ok ? value : failure(event, safeError(value.error));
   } catch (thrown) {
     unstable_rethrow(thrown); // redirect() and notFound() work by throwing
     return failure(event, toPublicError(toAppError(thrown)));

@@ -9,12 +9,22 @@ function files(path: string): string[] {
 }
 
 const FORBIDDEN = {
-  "an email address outside @example.test": /[\w.+-]+@(?!example\.test\b)[\w-]+(\.[\w-]+)+/,
+  "an email address outside @example.test": /[\w.+-]+@(?!example\.test(?![\w.-]*[\w-]))[\w-]+(\.[\w-]+)+/,
   "a phone number": /(?<![\w-])\+?\d(?:[ ().-]?\d){8,14}(?![\w-])/,
   "a connection string with a password": /postgres(ql)?:\/\/[^\s:/@]+:[^\s@]+@/,
 };
 
 describe("seed and fixture data is synthetic", () => {
+  test("only the exact domain example.test is allowed", () => {
+    const email = FORBIDDEN["an email address outside @example.test"];
+    for (const text of ["person@example.test", "Write to person@example.test."]) {
+      expect(email.test(text), text).toBe(false);
+    }
+    for (const domain of ["example.test.com", "example.test-site.org", "example.org"]) {
+      expect(email.test(`person@${domain}`), domain).toBe(true);
+    }
+  });
+
   test.each(["supabase/seed.sql", ...files("tests/fixtures")])("%s", (path) => {
     const content = readFileSync(path, "utf8");
     for (const [name, pattern] of Object.entries(FORBIDDEN)) {

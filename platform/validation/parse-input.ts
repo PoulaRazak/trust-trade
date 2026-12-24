@@ -12,11 +12,16 @@ export function parseInput<S extends z.ZodType>(schema: S, raw: unknown): Result
   const parsed = strict.safeParse(raw, { reportInput: true });
   if (parsed.success) return { ok: true, data: parsed.data as z.infer<S> };
 
-  const fieldErrors: Record<string, FieldCode> = {};
+  // A Map, because assigning a field named `__proto__` to an object would lose it.
+  const fieldErrors = new Map<string, FieldCode>();
   for (const issue of parsed.error.issues) {
-    // Unknown keys are reported on their parent: the key itself is user input.
-    const path = issue.path.map(String).join(".") || "_root";
-    if (!Object.hasOwn(fieldErrors, path)) fieldErrors[path] = fieldCode(issue);
+    // Unknown and invalid keys are reported on their parent: the key itself is user input.
+    const keys = issue.code === "invalid_key" ? issue.path.slice(0, -1) : issue.path;
+    const path = keys.map(String).join(".") || "_root";
+    if (!fieldErrors.has(path)) fieldErrors.set(path, fieldCode(issue));
   }
-  return { ok: false, error: { kind: "invalid_input", fieldErrors } };
+  return {
+    ok: false,
+    error: { kind: "invalid_input", fieldErrors: Object.fromEntries(fieldErrors) },
+  };
 }

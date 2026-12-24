@@ -31,6 +31,7 @@ Adding an approved field, a security event name or a redaction pattern is a code
 ## Request identifier
 
 - `proxy.ts` sets `x-request-id` to a freshly generated UUID in the **forwarded request headers**, replacing any client-supplied value. It uses `crypto.randomUUID()` only and imports no shared module (proxy must not rely on shared modules).
+- The proxy skips paths whose last segment contains a dot. A Route Handler at such a path would receive the client's own `x-request-id`, so it must not use `requestLogger()` unless the matcher in `proxy.ts` is changed to cover it.
 - `requestLogger()` reads the header with `headers()`. If it is missing or not a UUID, it generates one. It is called only from Server Actions, Route Handlers, error paths and dynamic components. It is never called while prerendering, because `headers()` is a request-time API under `cacheComponents`.
 - Every entry from one `RequestLogger` carries the same `requestId`.
 - The identifier is never shown to users (Spec FR-021).

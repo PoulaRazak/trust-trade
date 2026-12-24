@@ -20,6 +20,6 @@ export function toAppError(value: unknown): AppError {
   return value instanceof AppError ? value : new AppError("unexpected", { cause: value });
 }
 
-export function toPublicError({ kind, fieldErrors }: AppError): PublicError {
+export function toPublicError({ kind, fieldErrors }: AppError | PublicError): PublicError {
   return fieldErrors ? { kind, fieldErrors } : { kind };
 }

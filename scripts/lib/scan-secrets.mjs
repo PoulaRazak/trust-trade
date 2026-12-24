@@ -10,12 +10,15 @@ const PATTERNS = {
   token: /\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/g,
 };
 
+/** @param {{ value: string | undefined }} needle */
+export const isUsable = ({ value }) => (value?.length ?? 0) >= MINIMUM_LENGTH;
+
 /**
  * @param {{ path: string, content: string }[]} files
  * @param {{ name: string, value: string | undefined }[]} needles
  */
 export function findValues(files, needles) {
-  const usable = needles.filter(({ value }) => value && value.length >= MINIMUM_LENGTH);
+  const usable = needles.filter(isUsable);
   return files.flatMap(({ path, content }) =>
     usable
       .filter(({ value }) => content.includes(value))

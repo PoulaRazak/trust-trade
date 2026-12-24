@@ -9,7 +9,7 @@ Rules are in `data-model.md` Change History (location, name, version, forward-on
 `scripts/check-migrations.mjs` (`npm run check:migrations`) fails when:
 1. A file name does not match `<14 digits>_<snake_case>.sql`.
 2. Two files share a version.
-3. The first statement is not `begin;` or the last is not `commit;`.
+3. The first statement is not `begin;`, the last is not `commit;`, or any statement between them starts or ends a transaction.
 4. A version is not strictly greater than the newest version on `origin/main` (new files only).
 5. An already-merged file is modified (compared with `origin/main`).
 
@@ -18,6 +18,8 @@ Rules are in `data-model.md` Change History (location, name, version, forward-on
 `supabase/migrations/<timestamp>_baseline_default_deny.sql` contains only:
 - a revoke of default privileges on tables, sequences and functions created later in `public` for the API roles, so new objects grant nothing;
 - an event trigger that enables Row Level Security on every table created in `public`.
+
+Postgres applies default privileges only to objects created by the role that ran this file, so every migration must run as that same role. If another role may ever create objects in `public`, it needs the same revokes first.
 
 It creates no table and inserts no row. The exact SQL is verified by the default-deny test below (research Decision 2). If the roles differ because the platform is not Supabase (plan open item 1), only the role names change.
 

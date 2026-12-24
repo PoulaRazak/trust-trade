@@ -45,7 +45,7 @@ With `cacheComponents`, a `notFound()` raised at request time (for example becau
 
 ## Unknown pages under a supported prefix
 
-`/ar/does-not-exist` and `/en/does-not-exist` have no matching route, so they get a router-level 404 and render `app/[lang]/not-found.tsx` in the prefix's language (Spec US5 scenario 1). This is separate from the reserved route.
+`/ar/does-not-exist` and `/en/does-not-exist` match the catch-all `app/[lang]/[...rest]/page.tsx`, which calls `notFound()` and renders `app/[lang]/not-found.tsx` in the prefix's language (Spec US5 scenario 1). This is separate from the reserved route.
 
 ## Redirect response requirements (rows 1 to 3)
 
@@ -68,7 +68,7 @@ resolveRoute(pathname: string, cookieValue: string | undefined)
 
 - The switcher renders a link to the **same path** with the other language prefix (`/ar/x` ↔ `/en/x`), keeping the query string.
 - On activation it sets `tt-lang` to the target language, then navigation happens.
-- Without JavaScript the link still navigates, but the choice is not remembered.
+- Without JavaScript the link still navigates, but the choice is not remembered and the query string is dropped, because prerendered HTML cannot know it. Where the path is also unknown while prerendering (the `[...rest]` route), the link goes to the other language's home page.
 
 ## Page-level contract
 

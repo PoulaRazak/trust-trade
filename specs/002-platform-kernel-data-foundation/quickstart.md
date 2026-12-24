@@ -14,7 +14,7 @@ How to run the foundation's checks and prove each Spec requirement. Commands bec
 
 ```text
 npm ci
-copy .env.example .env.local        # then fill in the local values; never commit .env.local
+cp .env.example .env.local          # then fill in the local values; never commit .env.local
 npm run db:start
 npm run db:reset
 ```

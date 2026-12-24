@@ -7,5 +7,5 @@ export function logSecurityEvent(name: SecurityEvent, fields?: LogFields) {
     write("error", "logging.unknown_security_event");
     return;
   }
-  write("warn", name, { ...fields, securityEvent: name });
+  write("warn", name, fields, { securityEvent: name });
 }

@@ -4,12 +4,18 @@ const NAME = /^(\d{14})_[a-z][a-z0-9_]*\.sql$/;
 
 const normalise = (content) => content.replace(/\r\n/g, "\n");
 
+// Comments, strings, quoted names and dollar-quoted bodies may hold any text, including "commit;".
+const COMMENT_OR_QUOTED =
+  /--[^\n]*|\/\*[\s\S]*?\*\/|\be'(?:\\[\s\S]|''|[^'\\])*'|'(?:''|[^'])*'|"(?:""|[^"])*"|\$([a-z_]\w*)?\$[\s\S]*?\$\1\$/gi;
+const TRANSACTION_CONTROL =
+  /^(begin|start\s+transaction|commit|end|abort|prepare\s+transaction|rollback(?!\s+to\b))\b/;
+
 const statementsOf = (content) =>
   normalise(content)
-    .replace(/\/\*[\s\S]*?\*\//g, "")
-    .replace(/--.*$/gm, "")
-    .trim()
-    .toLowerCase();
+    .replace(COMMENT_OR_QUOTED, (text) => (/^(--|\/\*)/.test(text) ? " " : "''"))
+    .toLowerCase()
+    .split(";")
+    .map((statement) => statement.trim());
 
 const nameOf = (path) => path.slice(path.lastIndexOf("/") + 1);
 const inFolder = (path) => path === `${FOLDER}${nameOf(path)}`;
@@ -51,10 +57,12 @@ export function checkMigrations(files, mainVersions) {
       problems.push(`${path}: version ${version} is not newer than ${newest} on main`);
     }
 
-    const sql = statementsOf(content);
-    if (!sql.startsWith("begin;")) problems.push(`${path}: the first statement must be begin;`);
-    if (!sql.endsWith("commit;")) problems.push(`${path}: the last statement must be commit;`);
-    if ((sql.match(/^\s*(commit|rollback)\s*;/gm)?.length ?? 0) > 1) {
+    // The text after the last semicolon is empty in a complete file.
+    const statements = statementsOf(content);
+    const complete = statements.at(-1) === "" && statements.at(-2) === "commit";
+    if (statements[0] !== "begin") problems.push(`${path}: the first statement must be begin;`);
+    if (!complete) problems.push(`${path}: the last statement must be commit;`);
+    if (statements.slice(1, -2).some((statement) => TRANSACTION_CONTROL.test(statement))) {
       problems.push(`${path}: more than one transaction in the file`);
     }
   }

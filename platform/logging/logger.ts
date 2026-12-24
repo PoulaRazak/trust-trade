@@ -39,11 +39,12 @@ function build(level: Level, event: string, fields: LogFields, environment?: str
   return entry;
 }
 
-export function write(level: Level, event: string, fields: LogFields = {}) {
+/** `preset` wins over `fields`. They are merged here so that even a throwing getter is caught. */
+export function write(level: Level, event: string, fields?: LogFields, preset?: LogFields) {
   try {
     const { level: lowest, environment } = store.__ttLogSettings ?? { level: "info" };
     if (LEVELS.indexOf(level) < LEVELS.indexOf(lowest)) return;
-    console.log(JSON.stringify(build(level, event, fields, environment)));
+    console.log(JSON.stringify(build(level, event, { ...fields, ...preset }, environment)));
   } catch {
     // A logging failure never fails the request.
     try {
@@ -58,7 +59,7 @@ export const createLogger = (preset: LogFields = {}): Logger =>
   Object.fromEntries(
     LEVELS.map((level) => [
       level,
-      (event: string, fields?: LogFields) => write(level, event, { ...fields, ...preset }),
+      (event: string, fields?: LogFields) => write(level, event, fields, preset),
     ]),
   ) as Logger;
 

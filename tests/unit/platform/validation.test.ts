@@ -51,6 +51,21 @@ describe("parseInput", () => {
     expect(!result.ok && result.error.fieldErrors).toEqual({ "items.0.title": "required" });
   });
 
+  test("reports a rejected record key on the record, without repeating it", () => {
+    const record = z.record(z.string().regex(/^[a-z]+$/), z.string());
+    const raw = { "REJECTED VALUE": "ok" };
+    const root = parseInput(record, raw);
+    expect(!root.ok && root.error.fieldErrors).toEqual({ _root: "invalid_format" });
+    const nested = parseInput(z.object({ tags: record }), { tags: raw });
+    expect(!nested.ok && nested.error.fieldErrors).toEqual({ tags: "invalid_format" });
+  });
+
+  test("keeps an error on a field named __proto__", () => {
+    const refined = z.string().refine(() => false, { path: ["__proto__"] });
+    const result = parseInput(refined, "x");
+    expect(!result.ok && Object.keys(result.error.fieldErrors ?? {})).toEqual(["__proto__"]);
+  });
+
   test("handles a missing body", () => {
     expect(fieldsOf(undefined)).toEqual({ _root: "required" });
   });

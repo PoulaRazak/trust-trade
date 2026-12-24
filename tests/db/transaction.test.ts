@@ -6,8 +6,9 @@ describe("withTransaction", () => {
     const database = await createDatabase();
     vi.stubEnv("APP_ENV", "local");
     vi.stubEnv("DATABASE_URL", database.url);
-    const db = await import("@/platform/db");
+    let db: typeof import("@/platform/db") | undefined;
     try {
+      db = await import("@/platform/db");
       await database.sql`create table public.work (id integer)`;
 
       await db.withTransaction(async (tx) => {
@@ -24,7 +25,7 @@ describe("withTransaction", () => {
       expect(rows.map((row) => row.id)).toEqual([1]);
       expect(await db.checkDatabase()).toEqual({ ok: true, data: undefined });
     } finally {
-      await db.closeSql();
+      await db?.closeSql();
       await database.drop();
       vi.unstubAllEnvs();
     }

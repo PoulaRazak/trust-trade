@@ -40,8 +40,22 @@ describe("checkMigrations", () => {
     ["select 1;\ncommit;", "begin;"],
     ["begin;\nselect 1;", "commit;"],
     ["begin;\nselect 1;\ncommit;\nbegin;\nselect 2;\ncommit;", "more than one"],
+    ["begin; select 1; commit; begin; select 2; commit;", "more than one"],
+    ["begin;\nselect 1;\ncommit work;\nbegin;\nselect 2;\ncommit;", "more than one"],
+    ["begin;\nselect 1;\nend;\nstart transaction;\nselect 2;\ncommit;", "more than one"],
+    ["begin;\nselect 1;\nrollback;\nselect 2;\ncommit;", "more than one"],
   ])("rejects a file that is not one transaction: %s", (content, expected) => {
     expect(problems([merged, file("20261215000000_a.sql", content)])).toContain(expected);
+  });
+
+  test.each([
+    "begin;\ndo $$ begin perform 1; end; $$;\ncommit;",
+    "begin;\ndo $body$ begin perform 1; end; $body$;\ncommit;",
+    "begin;\nselect 'it''s; commit; -- text';\ncommit;",
+    "begin;\n/* commit; */ select 1; -- commit;\ncommit;",
+    "begin;\nsavepoint a;\nrollback to savepoint a;\ncommit;",
+  ])("accepts one transaction that only mentions transaction words: %s", (content) => {
+    expect(problems([merged, file("20261215000000_a.sql", content)])).toBe("");
   });
 
   test("rejects a modified or removed merged file", () => {

@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { findValues, scanHistory } from "./lib/scan-secrets.mjs";
+import { findValues, isUsable, scanHistory } from "./lib/scan-secrets.mjs";
 
 // So that a local run checks the real local values too. Existing variables win.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -20,10 +20,19 @@ const read = (folder, keep = () => true) =>
         })
     : [];
 
+const fail = (message) => {
+  console.error(message);
+  process.exit(1);
+};
+
 if (modes.includes("--build")) {
-  if (!existsSync(".next/static")) {
-    console.error("check:secrets needs a build. Run: npm run build");
-    process.exit(1);
+  if (!existsSync(".next/static")) fail("check:secrets needs a build. Run: npm run build");
+  const needles = [
+    { name: "DATABASE_URL", value: process.env.DATABASE_URL },
+    { name: "TT_SECRET_SENTINEL", value: sentinel },
+  ];
+  if (!needles.some(isUsable)) {
+    fail("check:secrets has no value to look for. Set DATABASE_URL in .env.local.");
   }
   // Everything a browser can receive: bundles, public files and prerendered pages.
   const files = [
@@ -31,16 +40,16 @@ if (modes.includes("--build")) {
     ...read("public"),
     ...read(".next/server/app", (name) => /\.(html|rsc|body)$/.test(name)),
   ];
-  findings.push(
-    ...findValues(files, [
-      { name: "DATABASE_URL", value: process.env.DATABASE_URL },
-      { name: "TT_SECRET_SENTINEL", value: sentinel },
-    ]),
-  );
+  findings.push(...findValues(files, needles));
 }
 
 if (modes.includes("--history")) {
-  const log = execFileSync("git", ["log", "-p", "--all", "--no-color"], {
+  const shallow = execFileSync("git", ["rev-parse", "--is-shallow-repository"], { encoding: "utf8" });
+  if (shallow.trim() === "true") {
+    fail("check:secrets needs the whole history. Run: git fetch --unshallow");
+  }
+  // -m shows what a merge commit itself changed.
+  const log = execFileSync("git", ["log", "-p", "-m", "--all", "--no-color"], {
     encoding: "utf8",
     maxBuffer: 1024 ** 3,
   });

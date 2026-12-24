@@ -6,7 +6,7 @@ A validation guide for after implementation. It contains no implementation code.
 
 ## Prerequisites
 
-- Node.js: the Next docs' Vitest setup asks for ≥ 24.15 in the 24 line. Local is 24.11.1 (plan open item 6).
+- Node.js: the Next docs' Vitest setup asks for ≥ 24.15 in the 24 line. Check yours with `node --version`.
 - Dependencies installed with `npm install` (new packages listed in [plan.md](./plan.md)).
 - Playwright browsers installed once: `npx playwright install` (includes WebKit and Firefox; Microsoft Edge needs the `msedge` channel installed on the machine).
 - Network access on first build, because `next/font/google` downloads Noto Sans Arabic at build time.
@@ -39,7 +39,7 @@ Expected outcomes, mapped to the Spec:
 | `/missing.txt`: HTTP 404, URL unchanged, not rewritten to `/unsupported-route` (file request); `/favicon.ico` still 200 | FR-008 scope |
 | `/ar/does-not-exist`, `/en/does-not-exist`: HTTP 404, translated not-found page in the prefix's language with a way home | FR-017 |
 | Render error: translated error page, no stack trace, message, or identifier. Checked by the component test `tests/unit/error-boundary.test.tsx`; no test-only production route exists | FR-017, FR-018 |
-| Translated loading and empty states. Checked by the component test `tests/unit/state-message.test.tsx`; no test-only slow route exists | FR-017 |
+| Translated loading and empty states. Text in both languages is checked by `tests/unit/translated-states.test.tsx` and roles by `tests/unit/state-message.test.tsx`; direction comes from the layout (first rows). No test-only slow route exists | FR-017 |
 | Axe scan, WCAG 2.2 AA tags, both languages, both colour schemes, zero critical or serious issues | FR-015, SC-004 |
 | Tab order: skip link first, order follows reading direction, focus always visible | FR-014 |
 | Widths 320, 375, 768, 1024, 1440, 1920: no horizontal overflow, in both directions | FR-016, SC-005 |

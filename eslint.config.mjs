@@ -14,6 +14,8 @@ const KERNEL = "errors|validation|logging|boundary";
 const onlyPlatform = (folders) => `^@/(?!platform/(${folders})(/|$))`;
 // Parent-relative imports, which would get round the alias rules.
 const PARENT = "^\\.\\.(/|$)";
+// "./../x" and "a/../x" hide their target from the rules, so every layer rejects them.
+const INDIRECT = "(^|/)\\./\\.\\.(/|$)|[^/.][^/]*/\\.\\.(/|$)";
 
 export const layerRules = [
   {
@@ -60,7 +62,7 @@ export const layerRules = [
   },
   {
     files: ["instrumentation.ts"],
-    deny: [onlyPlatform(`config|${KERNEL}`)],
+    deny: [onlyPlatform(`config|${KERNEL}`), `^\\./(?!platform/(config|${KERNEL})(/|$))`],
     message: "instrumentation.ts uses platform/config and the shared kernel only.",
   },
   {
@@ -70,11 +72,38 @@ export const layerRules = [
   },
 ];
 
+const STATIC = "no-restricted-imports";
+
+// `no-restricted-imports` does not look at `import()`.
+const layers = {
+  rules: {
+    "dynamic-imports": {
+      meta: { schema: [{ type: "object" }] },
+      create: (context) => ({
+        ImportExpression(node) {
+          const { deny, message } = context.options[0];
+          const target = node.source.value ?? node.source.quasis?.[0].value.cooked;
+          if (typeof target === "string" && deny.some((regex) => new RegExp(regex, "u").test(target))) {
+            context.report({ node, message: `'${target}' import is restricted. ${message}` });
+          }
+        },
+      }),
+    },
+  },
+};
+
 export const layerConfigs = (rows) =>
-  rows.map(({ files, deny, message, rule = "no-restricted-imports" }) => ({
-    files,
-    rules: { [rule]: ["error", { patterns: deny.map((regex) => ({ regex, message })) }] },
-  }));
+  rows.map(({ files, deny: own, message, rule = STATIC }) => {
+    const deny = [...own, INDIRECT];
+    return {
+      files,
+      rules: {
+        [rule]: ["error", { patterns: deny.map((regex) => ({ regex, message })) }],
+        // Only for the base rows: an extra row would replace the base row's options.
+        ...(rule === STATIC && { "layers/dynamic-imports": ["error", { deny, message }] }),
+      },
+    };
+  });
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -96,6 +125,7 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  { plugins: { layers } },
   ...layerConfigs(layerRules),
   // Override default ignores of eslint-config-next.
   globalIgnores([

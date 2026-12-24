@@ -49,6 +49,24 @@ describe("handleBoundary", () => {
     expect(entries()).toMatchObject([{ errorKind: "conflict", level: "info" }]);
   });
 
+  test("returns only the public fields of a returned failure", async () => {
+    const error = { kind: "conflict" as const, internalId: "record-123" };
+    const result = await handleBoundary("x.run", async () => ({ ok: false as const, error }));
+    expect(result).toEqual({ ok: false, error: { kind: "conflict" } });
+  });
+
+  test.each([
+    { ok: false, error: { kind: "secret_kind", detail: "secret" } },
+    { ok: false, error: "secret text" },
+    { ok: false, error: null },
+    { ok: false },
+  ])("turns the malformed failure %j into an unexpected error", async (value) => {
+    const result = await handleBoundary<unknown>("x.run", async () => value);
+    expect(result).toEqual({ ok: false, error: { kind: "unexpected" } });
+    expect(entries()).toMatchObject([{ errorKind: "unexpected", level: "error" }]);
+    expect(lines.join()).not.toContain("secret");
+  });
+
   test("lets Next's redirect through", async () => {
     await expect(handleBoundary("x.run", async () => redirect("/ar"))).rejects.toThrow(
       "NEXT_REDIRECT",

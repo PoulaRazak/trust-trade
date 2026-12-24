@@ -153,7 +153,7 @@ its correct visual order and does not scramble.
 
 - A visitor's browser sends a language preference other than Arabic or English: it is ignored, and the site follows the address and stored-choice rules.
 - A page address has an unsupported language prefix (for example `/fr/x`) or no prefix (for example `/about`): the response is HTTP 404 Not Found and the not-found page is shown in Arabic, never a blank or broken page (FR-008). A supported prefix with an unknown page (for example `/en/does-not-exist`) also returns 404, with the not-found page in that prefix's language.
-- A translation entry is missing in one language: the completeness check fails before release. If it nevertheless occurs, the user sees a safe visible fallback and the gap is logged, never a raw key or blank.
+- A translation entry is missing in one language: the completeness check fails before release. If it nevertheless occurs, the user sees a safe visible fallback (the Arabic text, then the English text, then the site name) and the gap is logged, never a raw key or blank.
 - Very long Arabic words or English strings: layouts wrap or truncate gracefully without breaking.
 - A visitor changes language while a form is partly filled in: no entered content is lost or rewritten (Constitution IV applies to user content from the first form). This Spec has no form, so the behavior is verified by the first Spec that adds one (plan open item 10).
 - A visitor has stored a language preference and opens a link in the other language: the link's language wins for that visit.
@@ -201,7 +201,7 @@ its correct visual order and does not scramble.
 
 - **SC-001**: 100% of shell pages render with the correct declared language and direction in both languages, verified by automated checks.
 - **SC-002**: 0 missing translation entries between Arabic and English at release, enforced by an automated completeness check.
-- **SC-003**: A visitor can switch language and see the same page in the other language in one action, and 100% of tested pages keep their position after switching.
+- **SC-003**: A visitor can switch language and see the same page in the other language in one action, and 100% of tested pages stay on the same page after switching.
 - **SC-004**: 0 critical or serious issues from an automated accessibility scan on every shell page in both languages, plus a manual keyboard and screen-reader pass with no blocking issues.
 - **SC-005**: 100% of tested viewport widths from 320 px to 1920 px show no clipped or overlapping content in either direction, on every supported browser listed in FR-016.
 - **SC-006**: 0 hardcoded user-facing strings found by an automated scan of the shell.

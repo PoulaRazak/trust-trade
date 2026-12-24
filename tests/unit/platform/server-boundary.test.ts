@@ -52,7 +52,7 @@ function leak(entry: string): string[] | undefined {
     if (next.includes("server-only")) return [...chain, path];
     for (const specifier of next) {
       const target = ts.resolveModuleName(specifier, resolve(path), options, ts.sys).resolvedModule;
-      if (!target || target.isExternalLibraryImport || !/\.tsx?$/.test(target.resolvedFileName)) {
+      if (!target || target.isExternalLibraryImport || !/\.[cm]?[jt]sx?$/.test(target.resolvedFileName)) {
         continue;
       }
       const found = walk(relative(process.cwd(), target.resolvedFileName), [...chain, path]);

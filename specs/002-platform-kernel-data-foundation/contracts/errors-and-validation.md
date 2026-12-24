@@ -18,7 +18,7 @@ type FieldCode = "required" | "too_short" | "too_long" | "invalid_format" | "inv
 statusFor(kind): number                 // table in data-model.md Error Kind.HttpStatus
 messageKeyFor(kind): string             // table in data-model.md Error Kind.MessageKey
 fieldKeyFor(code): string               // "forms.validation.<camelCase code>"
-toAppError(value: unknown): AppError    // known AppError passes; database errors via platform/db mapDbError; everything else -> unexpected
+toAppError(value: unknown): AppError    // known AppError passes; everything else -> unexpected
 toPublicError(e: AppError): PublicError
 ```
 
@@ -36,7 +36,7 @@ handleBoundary<T>(event: string, fn: () => Promise<Result<T> | T>): Promise<Resu
 
 Behaviour:
 1. Gets a request logger.
-2. Runs `fn`. A returned `Result` passes through. A thrown value goes through `toAppError`.
+2. Runs `fn`. A returned `Result` passes through. Any returned object with `ok: false` counts as a failure; if its error kind is not one of the seven, the caller gets `unexpected`. A thrown value goes through `toAppError`.
 3. Logs failures with `errorKind`, `outcome: "failed"`, `event` and the level from `data-model.md` `Error Kind.LogLevel`. Nothing else from the error is logged.
 4. Returns `{ ok: false, error: toPublicError(e) }`. It never rethrows internal detail.
 
@@ -60,6 +60,8 @@ Rules for schemas:
 4. A rejected value is never echoed in an error message.
 
 ## Database error mapping (`platform/db`)
+
+The shared kernel cannot import `platform/db`, so `toAppError` does not recognise raw driver errors. `withTransaction` and `checkDatabase` call `mapDbError` themselves; a module's `data` layer that queries through `getSql()` directly must call it before the error leaves that layer.
 
 | Condition | Kind |
 |---|---|

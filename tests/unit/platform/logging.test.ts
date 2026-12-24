@@ -111,6 +111,18 @@ describe("logger", () => {
     expect(fallback).toHaveBeenCalledOnce();
   });
 
+  test("never throws when reading a field throws", () => {
+    const fallback = vi.spyOn(console, "error").mockImplementation(() => {});
+    const fields = {
+      get status(): number {
+        throw new Error("bad field");
+      },
+    };
+    expect(() => logger.info("a", fields)).not.toThrow();
+    expect(() => logSecurityEvent("access.denied", fields)).not.toThrow();
+    expect(fallback).toHaveBeenCalledTimes(2);
+  });
+
   test("records only the catalogued security events, at warn", () => {
     logSecurityEvent("access.denied", { route: "/[lang]/admin" });
     expect(entries()).toMatchObject([
