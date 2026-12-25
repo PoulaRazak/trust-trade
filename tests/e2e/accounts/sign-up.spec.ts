@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import {
-  confirmPath, expect, expectAccessible, fillSignIn, header, LANGS, newEmail, PASSWORD, readyAccount,
+  allowNextEmail, confirmPath, expect, expectAccessible, fillSignIn, header, LANGS, newEmail, PASSWORD, readyAccount,
   test, texts, type Lang,
 } from "./helpers";
 
@@ -88,6 +88,23 @@ for (const lang of LANGS) {
     await page.getByRole("button", { name: account.resend.submit }).click();
     await expect(page.getByText(account.resend.sentBody)).toBeVisible();
     await expectAccessible(page);
+  });
+
+  test(`${lang}: resend sends a new email that works`, async ({ page }) => {
+    const email = newEmail();
+    await page.goto(`/${lang}/sign-up`);
+    await fillSignUp(page, lang, email);
+    await expect(page.getByRole("heading", { name: account.signUp.sentTitle })).toBeVisible();
+    const first = await confirmPath(email);
+    await allowNextEmail(email);
+    await page.goto(`/${lang}/resend-confirmation`);
+    await page.getByLabel(account.fields.email).fill(email);
+    await page.getByRole("button", { name: account.resend.submit }).click();
+    await expect(page.getByText(account.resend.sentBody)).toBeVisible();
+    await expect.poll(() => confirmPath(email)).not.toBe(first);
+    await page.goto(await confirmPath(email));
+    await page.getByRole("button", { name: account.confirm.submit }).click();
+    await expect(page.getByText(account.signIn.confirmed)).toBeVisible();
   });
 
   test(`${lang}: every account page is accessible, titled and not for search engines`, async ({ page }) => {

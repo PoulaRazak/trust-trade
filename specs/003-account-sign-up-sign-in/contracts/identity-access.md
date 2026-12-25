@@ -7,8 +7,8 @@
 ```text
 getRequestContext(lang): Context              // server only; the pages' only way to get the source
 signUp(input, context): Result<{ status: "check_email" | "wait" }>
-resendConfirmation(input, context): Result<{ status: "check_email" }>
-confirmEmail(tokenHash): Result<{ status: "confirmed" | "link_invalid" }>
+resendConfirmation(input, later): Result<{ status: "check_email" }>   // `later` runs a task after the answer
+confirmEmail(input): Result<{ status: "confirmed" | "link_invalid" }>
 signIn(input, context): Result<{ status: "signed_in" | "rejected" | "confirm_first" | "wait" }>
 signOut(): Result<{ status: "signed_out" }>
 getCurrentUser(): CurrentUser | null
@@ -38,7 +38,9 @@ An expected outcome is a `status`, because the seven error kinds of Spec 002 are
 ## Rules
 
 - `confirm_first` is returned only after the right password, so it tells a stranger nothing.
-- `resendConfirmation` gives the same answer for every valid address. It records an attempt only when the address has an unconfirmed account.
+- `resendConfirmation` gives the same answer for every valid address. It looks the address up and sends the email only after answering, so the time tells nothing either. It records an attempt only when the address has an unconfirmed account.
+- A refused sign-in takes at least half a second, because checking a password takes longer than finding no account.
+- `signOut` ends our own session record without needing the Auth service. If that record can't be removed, the cookie stays and the person is told that they are still signed in.
 - `check_email` after sign-up always means that an account was created.
 - Provider messages are never passed on. Provider error codes are mapped in one file; an unknown code is `unexpected`.
 - `can` has a table of rules. An action not in the table is refused. This Spec has one rule: a user may do `account.read` on their own account.

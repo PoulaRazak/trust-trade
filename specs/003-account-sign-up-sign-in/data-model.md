@@ -54,7 +54,7 @@ A session is valid only if its row exists and `last_seen_at` is within 30 days. 
 | `sign_up` | Source | 10 an hour |
 | `confirmation_email` | Address | 1 a minute and 5 an hour, counting the first email. Recorded only when an email is really sent |
 
-Kept for at most 24 hours.
+Kept for at most 24 hours: an hourly job removes those older than 23 hours.
 
 No API role can use the `internal` schema. Row Level Security is also on for `session_activity` and `auth_attempt`, with no policy, so every API role is refused twice.
 
@@ -75,7 +75,7 @@ No API role can use the `internal` schema. Row Level Security is also on for `se
 
 | Name | Secret | Rule |
 |---|---|---|
-| `SUPABASE_URL` | No, server only | A URL |
+| `SUPABASE_URL` | No, server only | A URL, `https` unless `APP_ENV` is `local` |
 | `SUPABASE_PUBLISHABLE_KEY` | Treated as secret | Not empty |
 | `ATTEMPT_HASH_KEY` | Yes | At least 32 characters |
 | `CLIENT_IP_HEADER` | No | Required unless `APP_ENV` is `local` |

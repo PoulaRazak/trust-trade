@@ -35,12 +35,17 @@ export async function readAccessToken(cookies: Cookie[]): Promise<string | null>
   }
 }
 
-/** Seconds until the token expires, or null when it is not a token. */
-export function secondsLeft(token: string): number | null {
+/** What a token says, without checking its signature. Null when it is not a token. */
+export function readUnverified(token: string): Record<string, unknown> | null {
   try {
-    const { exp } = JSON.parse(stringFromBase64URL(token.split(".")[1]));
-    return typeof exp === "number" ? exp - Date.now() / 1000 : null;
+    return JSON.parse(stringFromBase64URL(token.split(".")[1]));
   } catch {
     return null;
   }
+}
+
+/** Seconds until the token expires, or null when it is not a token. */
+export function secondsLeft(token: string): number | null {
+  const exp = readUnverified(token)?.exp;
+  return typeof exp === "number" ? exp - Date.now() / 1000 : null;
 }

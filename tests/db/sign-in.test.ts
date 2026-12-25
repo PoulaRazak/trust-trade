@@ -30,6 +30,19 @@ const lastSeen = (email: string, interval: string) =>
   admin`update internal.session_activity set last_seen_at = now() - ${interval}::interval
     where user_id = (select id from auth.users where email = ${email})`;
 
+/** Makes the database refuse deletes from one table while `action` runs. */
+async function failDeletesOn(table: string, action: () => Promise<void>) {
+  await admin.unsafe(`create function internal.test_refuse() returns trigger language plpgsql
+    as $$ begin raise exception 'refused'; end $$;
+    create trigger test_refuse before delete on ${table}
+    for each row execute function internal.test_refuse()`);
+  try {
+    await action();
+  } finally {
+    await admin.unsafe("drop function internal.test_refuse() cascade");
+  }
+}
+
 describe("sign in, sessions and access, on the local stack", () => {
   let email: string;
   beforeAll(async () => {
@@ -94,6 +107,58 @@ describe("sign in, sessions and access, on the local stack", () => {
     expect(await currentUser()).toBeNull();
     await expect(ownAccount()).rejects.toMatchObject({ kind: "not_signed_in" });
     expect(await sessions(email)).toHaveLength(0);
+  });
+
+  test("sign-out ends the session while the sign-in service is down", async () => {
+    await enter(email);
+    const copy: Browser = { jar: new Map(browser.jar), source: "elsewhere" };
+    const service = vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"));
+    await signOut();
+    // Checking a token needs the service, so sign-out must not depend on that check.
+    service.mockRestore();
+    expect(await sessions(email)).toHaveLength(0);
+    expect(browser.jar.size).toBe(0);
+    useBrowser(copy);
+    expect(await currentUser()).toBeNull();
+  });
+
+  test("sign-out does not depend on checking the token", async () => {
+    await enter(email);
+    const auth = await import("@supabase/supabase-js");
+    const check = vi
+      .spyOn(auth.AuthClient.prototype, "getClaims")
+      .mockRejectedValue(new Error("must not be called"));
+    await signOut();
+    expect(check).not.toHaveBeenCalled();
+    check.mockRestore();
+    expect(await sessions(email)).toHaveLength(0);
+  });
+
+  test("when the session can't be ended, the person stays signed in and can try again", async () => {
+    await enter(email);
+    await failDeletesOn("internal.session_activity", async () => {
+      await expect(signOut()).rejects.toMatchObject({ kind: "unexpected" });
+    });
+    expect(await currentUser()).not.toBeNull();
+    await signOut();
+    expect(await currentUser()).toBeNull();
+    expect(await sessions(email)).toHaveLength(0);
+  });
+
+  test("a right password signs in even when its attempt can't be removed", async () => {
+    await failDeletesOn("internal.auth_attempt", async () => {
+      expect(await enter(email)).toEqual(status("signed_in"));
+    });
+    expect(await currentUser()).not.toBeNull();
+    await signOut();
+  });
+
+  test("a refusal takes the same minimum time for known and unknown addresses", async () => {
+    for (const address of [email, newEmail()]) {
+      const started = performance.now();
+      await enter(address, "not the password");
+      expect(performance.now() - started).toBeGreaterThanOrEqual(490);
+    }
   });
 
   test("a session lasts 30 days from the last visit, saved at most once an hour", async () => {

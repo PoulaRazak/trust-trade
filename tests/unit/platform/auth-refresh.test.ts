@@ -26,6 +26,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubEnv("APP_ENV", "production");
   vi.stubEnv("CLIENT_IP_HEADER", "x-real-ip");
+  vi.stubEnv("SUPABASE_URL", "https://auth.example.test");
   vi.stubEnv("DATABASE_URL", "postgresql://USER:PASSWORD@localhost:5432/DATABASE");
   vi.stubGlobal("fetch", service);
 });
@@ -83,6 +84,19 @@ describe("session refresh in the proxy", () => {
     expect(response.headers.get("set-cookie")).toBeNull();
     expect(forwardedCookie(response)).toContain("tt-session=base64");
   }, 10_000);
+
+  test("a renewal that is too slow is stopped, not finished unseen", async () => {
+    let signal: AbortSignal | null | undefined;
+    service.mockImplementation((_, init) => {
+      signal = init?.signal;
+      return new Promise((_, reject) => signal!.addEventListener("abort", () => reject(signal!.reason)));
+    });
+    await call(cookie(now() - 10));
+    expect(signal?.aborted).toBe(true);
+    const calls = service.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    for (const [, init] of service.mock.calls.slice(calls)) expect(init?.signal?.aborted).toBe(true);
+  }, 12_000);
 
   test("a broken cookie does not break the page", async () => {
     expect((await call("tt-session=base64-%%%")).status).toBe(200);

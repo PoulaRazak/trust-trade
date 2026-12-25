@@ -70,15 +70,15 @@ set search_path = ''
 as $$
   delete from auth.users
     where email_confirmed_at is null and created_at <= now() - interval '7 days';
-  delete from internal.auth_attempt where attempted_at <= now() - interval '24 hours';
+  -- One hour early, because this runs hourly and 24 hours is the longest allowed.
+  delete from internal.auth_attempt where attempted_at <= now() - interval '23 hours';
   delete from internal.session_activity where last_seen_at <= now() - interval '30 days';
 $$;
 
 revoke all on function internal.create_user_profile() from public, anon, authenticated, service_role;
 revoke all on function internal.delete_expired_accounts() from public, anon, authenticated, service_role;
 
--- pg_cron works in one database per server. Hourly, so that an attempt is never kept
--- much longer than its 24 hours.
+-- pg_cron works in one database per server.
 do $$
 begin
   if current_database() = current_setting('cron.database_name', true) then

@@ -1,5 +1,5 @@
 import {
-  expect, fillSignIn, header, LANGS, readyAccount, signIn, test, texts,
+  expect, expectAccessible, fillSignIn, header, LANGS, readyAccount, signIn, test, texts,
 } from "./helpers";
 
 for (const lang of LANGS) {
@@ -30,6 +30,15 @@ for (const lang of LANGS) {
       await page.goto(`/${lang}/${path}`);
       await expect(page).toHaveURL(new RegExp(`/${lang}/account$`));
     }
+  });
+
+  test(`${lang}: a failed sign-out is reported`, async ({ page }) => {
+    await signIn(page, lang, await readyAccount());
+    await page.goto(`/${lang}/account?sign_out=failed`);
+    const alert = page.getByRole("main").getByRole("alert");
+    await expect(alert).toContainText(account.own.signOutFailedBody);
+    await expect(alert).toBeFocused();
+    await expectAccessible(page);
   });
 
   test(`${lang}: after sign-out, Back and reload show no account data`, async ({ page }) => {

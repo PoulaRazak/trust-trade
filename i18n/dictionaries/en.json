@@ -122,7 +122,9 @@
     "own": {
       "title": "Your account",
       "createdAt": "Account created",
-      "emailConfirmed": "Email confirmed"
+      "emailConfirmed": "Email confirmed",
+      "signOutFailedTitle": "You are still signed in",
+      "signOutFailedBody": "We could not sign you out. Please try again."
     }
   },
   "plurals": {

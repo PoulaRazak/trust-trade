@@ -20,6 +20,13 @@ for (const lang of LANGS) {
     await expect(page.getByRole("main").getByRole("alert")).toContainText(errors.temporarilyUnavailable);
   });
 
+  test(`${lang}: resend says the service is unavailable`, async ({ page }) => {
+    await page.goto(`${OUTAGE}/${lang}/resend-confirmation`);
+    await page.getByLabel(account.fields.email).fill(newEmail());
+    await page.getByRole("button", { name: account.resend.submit }).click();
+    await expect(page.getByRole("main").getByRole("alert")).toContainText(errors.temporarilyUnavailable);
+  });
+
   test(`${lang}: the account page shows no data, and the session survives`, async ({ page }) => {
     const email = await readyAccount();
     await signIn(page, lang, email);

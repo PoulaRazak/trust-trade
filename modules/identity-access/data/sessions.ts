@@ -1,6 +1,7 @@
 import {
   clearSessionCookie,
   readSession,
+  readSessionToEnd,
   sessionClient,
   statelessClient,
   verifyToken,
@@ -37,17 +38,24 @@ export async function openSession(
   return "opened";
 }
 
-/** Ends the session here first, so it is over even if Supabase can't be reached. */
+/**
+ * Ends the session in our own table, which decides who is signed in. If that fails, the
+ * cookie stays, so the person can try again instead of leaving a session open.
+ */
 export async function closeSession() {
-  try {
-    const session = await readSession({ allowExpired: true });
-    if (!session) return;
-    await run((sql) => sql`delete from internal.session_activity where session_id = ${session.sessionId}`);
-    // Best effort: our own row already decides. Supabase returns its failures.
-    await statelessClient().auth.admin.signOut(session.accessToken, "local");
-  } finally {
-    await clearSessionCookie();
+  const session = await readSessionToEnd();
+  if (session) {
+    await run(
+      (sql) => sql`
+        delete from internal.session_activity
+        where session_id = ${session.sessionId} and user_id = ${session.userId}`,
+    );
+    // Best effort: the session is already over for us.
+    await statelessClient()
+      .auth.admin.signOut(session.accessToken, "local")
+      .catch(() => {});
   }
+  await clearSessionCookie();
 }
 
 /** The person behind this request, or null. No session cookie means no connection. */

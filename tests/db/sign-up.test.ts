@@ -3,7 +3,7 @@ import { admin, cleanUp, mails, newBrowser, newEmail, nextHeaders, useBrowser, u
 
 vi.mock("next/headers", () => nextHeaders);
 let signUp: typeof import("@/modules/identity-access/application/sign-up").signUp;
-let resend: typeof import("@/modules/identity-access/application/resend-confirmation").resendConfirmation;
+let resendConfirmation: typeof import("@/modules/identity-access/application/resend-confirmation").resendConfirmation;
 let confirm: typeof import("@/modules/identity-access/application/confirm-email").confirmEmail;
 let context: typeof import("@/modules/identity-access/application/request-context").getRequestContext;
 
@@ -14,6 +14,13 @@ const status = (value: string) => ({ ok: true, data: { status: value } });
 const USED = { ok: false, error: { kind: "invalid_input", fieldErrors: { email: "already_used" } } };
 const account = async (email: string) =>
   (await admin`select id, email_confirmed_at, created_at from auth.users where email = ${email}`)[0];
+/** Runs what the site does after its answer, then returns that answer. */
+async function resend(input: { email: string }) {
+  const tasks: (() => Promise<void>)[] = [];
+  const result = await resendConfirmation(input, (task) => void tasks.push(task));
+  for (const task of tasks) await task();
+  return result;
+}
 /** Skips the one-a-minute limit of ours. */
 const aMinuteLater = () => admin`update internal.auth_attempt set attempted_at = attempted_at - interval '61 seconds'`;
 const age = (email: string, interval: string) =>
@@ -24,7 +31,7 @@ describe("sign up and confirm, on the local stack", () => {
     useLocalStack();
     await waitForEmailTemplate();
     ({ signUp } = await import("@/modules/identity-access/application/sign-up"));
-    ({ resendConfirmation: resend } = await import("@/modules/identity-access/application/resend-confirmation"));
+    ({ resendConfirmation } = await import("@/modules/identity-access/application/resend-confirmation"));
     ({ confirmEmail: confirm } = await import("@/modules/identity-access/application/confirm-email"));
     ({ getRequestContext: context } = await import("@/modules/identity-access/application/request-context"));
     vi.spyOn(console, "log").mockImplementation(() => {});
@@ -134,6 +141,27 @@ describe("sign up and confirm, on the local stack", () => {
     expect(await mails(confirmed)).toHaveLength(1);
     expect(await register(unused)).toEqual(status("check_email"));
     expect(await account(unused)).toBeDefined();
+  });
+
+  test("resend does nothing that depends on the address before it answers", async () => {
+    const email = newEmail();
+    await register(email);
+    await aMinuteLater();
+    await new Promise((resolve) => setTimeout(resolve, 1100));
+    let task = async () => {};
+    const attempts = async () => (await admin`select 1 from internal.auth_attempt`).length;
+    const before = await attempts();
+    await resendConfirmation({ email }, (later) => void (task = later));
+    expect(await attempts()).toBe(before);
+    expect(await mails(email)).toHaveLength(1);
+    await task();
+    expect(await mails(email, 2)).toHaveLength(2);
+  });
+
+  test("resend reports an outage, the same for every address", async () => {
+    const service = vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"));
+    await expect(resend({ email: newEmail() })).rejects.toMatchObject({ kind: "temporarily_unavailable" });
+    service.mockRestore();
   });
 
   test("the eleventh sign-up from one source in an hour waits, and creates nothing", async () => {

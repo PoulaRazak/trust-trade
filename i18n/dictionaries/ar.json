@@ -122,7 +122,9 @@
     "own": {
       "title": "حسابك",
       "createdAt": "تاريخ إنشاء الحساب",
-      "emailConfirmed": "البريد الإلكتروني مؤكَّد"
+      "emailConfirmed": "البريد الإلكتروني مؤكَّد",
+      "signOutFailedTitle": "ما زلت مسجّل الدخول",
+      "signOutFailedBody": "تعذّر تسجيل الخروج. حاول مرة أخرى."
     }
   },
   "plurals": {

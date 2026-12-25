@@ -56,7 +56,7 @@ describe("loadServerEnv", () => {
     ["APP_ENV", "not one of local, preview, production"],
     ["DATABASE_URL", "not a postgres URL"],
     ["LOG_LEVEL", "not one of debug, info, warn, error"],
-    ["SUPABASE_URL", "not an http(s) URL"],
+    ["SUPABASE_URL", "not an https URL"],
     ["ATTEMPT_HASH_KEY", "shorter than 32 characters"],
     ["CLIENT_IP_HEADER", "not a header name"],
   ])("explains an invalid %s without printing the value", async (name, reason) => {
@@ -77,8 +77,13 @@ describe("loadServerEnv", () => {
     stub({ APP_ENV: appEnv });
     expect(messageOf(await load())).toContain("CLIENT_IP_HEADER: missing");
     vi.resetModules();
-    stub({ CLIENT_IP_HEADER: "x-real-ip" });
+    stub({ CLIENT_IP_HEADER: "x-real-ip", SUPABASE_URL: "https://auth.example.test" });
     expect((await load())().CLIENT_IP_HEADER).toBe("x-real-ip");
+  });
+
+  test.each(["preview", "production"])("refuses an http SUPABASE_URL in %s", async (appEnv) => {
+    stub({ APP_ENV: appEnv, CLIENT_IP_HEADER: "x-real-ip" });
+    expect(messageOf(await load())).toContain("SUPABASE_URL: invalid not an https URL");
   });
 
   test("caches the first result", async () => {

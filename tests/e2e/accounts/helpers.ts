@@ -1,7 +1,8 @@
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import AxeBuilder from "@axe-core/playwright";
 import { test as base, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import postgres from "postgres";
 import ar from "@/i18n/dictionaries/ar.json";
 import en from "@/i18n/dictionaries/en.json";
 
@@ -40,6 +41,19 @@ export async function confirmPath(email: string): Promise<string> {
     path = link.pathname + link.search;
   }).toPass({ timeout: 10_000 });
   return path;
+}
+
+/** Moves the last email a minute back, so the one-a-minute limits allow the next. */
+export async function allowNextEmail(email: string) {
+  const sql = postgres(local("DATABASE_URL"), { max: 1 });
+  const key = createHmac("sha256", process.env.ATTEMPT_HASH_KEY!)
+    .update(JSON.stringify(["confirmation_email", email]))
+    .digest();
+  await sql`update internal.auth_attempt set attempted_at = attempted_at - interval '61 seconds'
+    where key_hash = ${key}`;
+  await sql`update auth.users set confirmation_sent_at = confirmation_sent_at - interval '61 seconds'
+    where email = ${email}`;
+  await sql.end();
 }
 
 /** A confirmed account, made without the pages under test. */

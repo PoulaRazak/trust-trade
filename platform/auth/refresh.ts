@@ -22,6 +22,8 @@ export async function refreshSession(
 
   const changes: ((response: NextResponse) => void)[] = [];
   let open = true;
+  // Without this, a late renewal would succeed after its cookies can no longer be sent.
+  const stop = new AbortController();
   const client = createCookieClient({
     getAll: () => request.cookies.getAll(),
     setAll: (items, headers) => {
@@ -36,7 +38,7 @@ export async function refreshSession(
         for (const [name, value] of Object.entries(headers)) response.headers.set(name, value);
       });
     },
-  });
+  }, stop.signal);
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -50,6 +52,7 @@ export async function refreshSession(
   } finally {
     clearTimeout(timer);
     open = false;
+    stop.abort();
   }
   return (response) => changes.forEach((change) => change(response));
 }

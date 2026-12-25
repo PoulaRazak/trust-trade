@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 import { GoTo } from "@/components/account/go-to";
+import { Notice } from "@/components/account/notice";
 import { StateMessage } from "@/components/ui/state-message";
 import { UserText } from "@/components/ui/user-text";
 import { hasLocale } from "@/i18n/config";
@@ -17,11 +18,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getDictionary()).account.own.title };
 }
 
-export default async function AccountPage() {
+export default async function AccountPage({ searchParams }: PageProps<"/[lang]/account">) {
   const locale = await lang();
   if (!hasLocale(locale)) notFound();
   const { account, errors, states } = await getDictionary();
   const { fields, goTo, nav, own } = account;
+
+  const signOutFailed = (await searchParams).sign_out === "failed" && (
+    <Notice tone="error" title={own.signOutFailedTitle}>
+      <p>{own.signOutFailedBody}</p>
+    </Notice>
+  );
 
   const result = await handleBoundary("account.read", getOwnAccount);
   if (!result.ok) {
@@ -30,11 +37,14 @@ export default async function AccountPage() {
     }
     const outage = result.error.kind === "temporarily_unavailable";
     return (
-      <StateMessage
-        variant="error"
-        title={states.error.title}
-        body={outage ? errors.temporarilyUnavailable : errors.unexpected}
-      />
+      <>
+        {signOutFailed}
+        <StateMessage
+          variant="error"
+          title={states.error.title}
+          body={outage ? errors.temporarilyUnavailable : errors.unexpected}
+        />
+      </>
     );
   }
 
@@ -42,6 +52,7 @@ export default async function AccountPage() {
   return (
     <>
       <h1 className="text-3xl font-semibold">{own.title}</h1>
+      {signOutFailed}
       <dl className="flex flex-col gap-4 break-words">
         <div>
           <dt className="font-medium">{fields.displayName}</dt>

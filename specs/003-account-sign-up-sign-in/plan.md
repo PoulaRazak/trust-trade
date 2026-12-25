@@ -119,6 +119,7 @@ Also changed: `eslint.config.mjs`, `package.json`, `.env.example`, `.github/work
 | 3 | Forward visitor addresses to Supabase so its limits count each visitor. Needs a secret key and the hosting choice (D-16). It also stores visitor addresses, so it needs the privacy decision (D-09). Until then all visitors share Supabase's limits: 30 sign-ups or resends, and 150 password sign-ins or session refreshes, in 5 minutes | Project owner | Public launch |
 | 4 | Deleting confirmed accounts, how long session records are kept, privacy and terms text, minimum age (D-09) | Product Lead | Real users |
 | 5 | Final Arabic and English list of blocked names | Product Lead | Review of the pull request |
+| 7 | On the hosted project, check that signing up with a used address still returns an error, and that nobody outside can call the Auth service directly with our key | Project owner | Any shared or public environment |
 | 6 | Hand checks (`checklists/manual-review.md`, T063) | A person | Merge |
 
 ## Complexity Tracking

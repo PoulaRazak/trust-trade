@@ -12,14 +12,14 @@ const logLevel = oneOf(["debug", "info", "warn", "error"]);
 const isPostgresUrl = (value: string) =>
   URL.canParse(value) && ["postgres:", "postgresql:"].includes(new URL(value).protocol);
 
-const isHttpUrl = (value: string) =>
-  URL.canParse(value) && ["http:", "https:"].includes(new URL(value).protocol);
+const isUrlWith = (value: string, ...protocols: string[]) =>
+  URL.canParse(value) && protocols.includes(new URL(value).protocol);
 
 const settings = z.object({ // allow-transform: process.env holds many other keys
   APP_ENV: appEnv.schema,
   DATABASE_URL: z.string().refine(isPostgresUrl),
   LOG_LEVEL: logLevel.schema.default("info"), // allow-transform: a setting, not user content
-  SUPABASE_URL: z.string().refine(isHttpUrl),
+  SUPABASE_URL: z.string().refine((value) => isUrlWith(value, "http:", "https:")),
   SUPABASE_PUBLISHABLE_KEY: z.string(),
   ATTEMPT_HASH_KEY: z.string().min(32),
   /** The one header trusted to hold the visitor's address. Its name depends on the host. */
@@ -29,6 +29,10 @@ const settings = z.object({ // allow-transform: process.env holds many other key
 const schema = settings.superRefine((env, context) => {
   if (env.APP_ENV !== "local" && !env.CLIENT_IP_HEADER) {
     context.addIssue({ code: "custom", path: ["CLIENT_IP_HEADER"] });
+  }
+  // Passwords are sent to it.
+  if (env.APP_ENV !== "local" && !isUrlWith(env.SUPABASE_URL, "https:")) {
+    context.addIssue({ code: "custom", path: ["SUPABASE_URL"] });
   }
 });
 
@@ -40,7 +44,7 @@ const REASONS: Record<Name, string> = {
   APP_ENV: appEnv.reason,
   DATABASE_URL: "not a postgres URL",
   LOG_LEVEL: logLevel.reason,
-  SUPABASE_URL: "not an http(s) URL",
+  SUPABASE_URL: "not an https URL (http is allowed only in local)",
   SUPABASE_PUBLISHABLE_KEY: "not text",
   ATTEMPT_HASH_KEY: "shorter than 32 characters",
   CLIENT_IP_HEADER: "not a header name",

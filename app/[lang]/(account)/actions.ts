@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import type { FormState } from "@/components/account/form-state";
 import { DEFAULT_LOCALE, hasLocale, type Locale } from "@/i18n/config";
 import { confirmEmail } from "@/modules/identity-access/application/confirm-email";
@@ -39,7 +40,13 @@ export async function signUpAction(lang: string, _: FormState, form: FormData): 
 export async function resendAction(_: FormState, form: FormData): Promise<FormState> {
   const values = { email: text(form, "email") };
   return answer(
-    await handleBoundary("account.resend_confirmation", () => resendConfirmation(values)),
+    await handleBoundary("account.resend_confirmation", () =>
+      resendConfirmation(values, (task) =>
+        after(async () => {
+          await handleBoundary("account.send_confirmation", task);
+        }),
+      ),
+    ),
     values,
   );
 }
@@ -66,7 +73,6 @@ export async function signInAction(lang: string, _: FormState, form: FormData): 
 }
 
 export async function signOutAction(lang: string): Promise<void> {
-  // The cookie is removed even when a service is down, so the person always leaves.
-  await handleBoundary("account.sign_out", signOut);
-  redirect(`/${known(lang)}`);
+  const result = await handleBoundary("account.sign_out", signOut);
+  redirect(result.ok ? `/${known(lang)}` : `/${known(lang)}/account?sign_out=failed`);
 }

@@ -3,16 +3,16 @@ import { isAuthRetryableFetchError } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { AppError } from "@/platform/errors";
 import { statelessClient } from "./server-client";
-import { readAccessToken, secondsLeft } from "./session-cookie";
+import { readAccessToken, readUnverified, secondsLeft } from "./session-cookie";
+
+const isUuid = (value: unknown): value is string =>
+  typeof value === "string" && /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(value);
 
 export type VerifiedSession = { sessionId: string; userId: string; accessToken: string };
 
 /** Checks a token's signature. Never use `getSession()` for this: it does not check. */
-export async function verifyToken(
-  accessToken: string,
-  { allowExpired = false } = {},
-): Promise<VerifiedSession | null> {
-  const { data, error } = await statelessClient().auth.getClaims(accessToken, { allowExpired });
+export async function verifyToken(accessToken: string): Promise<VerifiedSession | null> {
+  const { data, error } = await statelessClient().auth.getClaims(accessToken);
   if (error) {
     if (isAuthRetryableFetchError(error)) throw new AppError("temporarily_unavailable", { cause: error });
     return null;
@@ -26,11 +26,22 @@ export async function verifyToken(
  * The proxy has already refreshed the token, and removes the cookie of a session that
  * ended. So a token that is still expired means the service could not be reached.
  */
-export async function readSession(options?: { allowExpired?: boolean }): Promise<VerifiedSession | null> {
+export async function readSession(): Promise<VerifiedSession | null> {
   const accessToken = await readAccessToken((await cookies()).getAll());
   if (!accessToken) return null;
   const left = secondsLeft(accessToken);
   if (left === null) return null;
-  if (left <= 0 && !options?.allowExpired) throw new AppError("temporarily_unavailable");
-  return verifyToken(accessToken, options);
+  if (left <= 0) throw new AppError("temporarily_unavailable");
+  return verifyToken(accessToken);
+}
+
+/**
+ * Only for ending a session, which must work while the service that checks tokens is down.
+ * A changed token could at most end a session whose random id its sender already knows.
+ */
+export async function readSessionToEnd(): Promise<VerifiedSession | null> {
+  const accessToken = await readAccessToken((await cookies()).getAll());
+  const { sub, session_id: sessionId } = (accessToken && readUnverified(accessToken)) || {};
+  if (!accessToken || !isUuid(sub) || !isUuid(sessionId)) return null;
+  return { sessionId, userId: sub, accessToken };
 }

@@ -134,7 +134,7 @@ describe("account tables", () => {
     const kept = await account("6 days 23 hours 59 minutes", false);
     const expired = await account("7 days", false);
     const confirmed = await account("400 days", true);
-    for (const interval of ["23 hours 59 minutes", "24 hours"]) {
+    for (const interval of ["22 hours 59 minutes", "23 hours"]) {
       await sql`insert into internal.auth_attempt (kind, key_hash, attempted_at) values ('sign_in', '\\x01', ${age(interval)})`;
     }
     for (const interval of ["29 days 23 hours", "30 days"]) {

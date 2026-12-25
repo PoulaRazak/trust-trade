@@ -3,6 +3,8 @@ import type { Lang } from "../contracts";
 import { mapProviderError } from "./provider-errors";
 import { run } from "./run";
 
+export { checkSignInService } from "@/platform/auth";
+
 export type AccountState = "none" | "unconfirmed" | "expired" | "confirmed";
 
 /** `email` is already normalized; Supabase stores addresses in lower case. */
