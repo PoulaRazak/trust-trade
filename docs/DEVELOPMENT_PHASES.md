@@ -65,7 +65,7 @@ installed and not chosen**. Nothing in this document treats them as available.
 |---|---|---|---|---|---|
 | **0** | Preparation & Decisions | none (decision records) | G0 | — (it produces the decisions) | — |
 | **1** | Platform Foundation | 1.1, 1.2 | M1 | D-02, D-03, D-04b, D-10, D-12, D-16 | — |
-| **2** | Identity & Accounts | 2.1 | part of M2 | D-04, D-13 | — |
+| **2** | Identity & Accounts | 2.1, 2.2 | part of M2 | D-04, D-13 | — |
 | **3** | Trading Groups Discovery & Profiles | 3.1, 3.2, 3.3 | M2 | D-06, D-07, D-09 (placement) | — |
 | **4** | Community Reviews | 4.1, 4.2, 4.3 | M3 | D-05, D-07, D-11, D-13 | — |
 | **5** | Evidence & Verification | 5.1, 5.2 | M4 | D-05, D-08, D-09, D-13 | **Approved evidence policy (D-08)** |
@@ -178,7 +178,8 @@ authorization on the server.
 
 | Spec | Capability | Notes |
 |---|---|---|
-| **2.1 Account Sign-up & Sign-in** | Registration, authentication, sessions, minimal profile, role foundation | One Spec is likely sufficient. If D-13 introduces multiple provisioned roles, role management may split into **2.2 Roles & Access Policy** at Clarify. |
+| **2.1 Account Sign-up & Sign-in** | Registration, email confirmation, authentication, sessions, minimal profile, role foundation | [Spec 003](../specs/003-account-sign-up-sign-in/spec.md). If D-13 introduces multiple provisioned roles, role management may split into its own Spec. |
+| **2.2 Password Reset** | Account recovery by email | [Spec 004](../specs/004-password-reset/spec.md). Separate so that each pull request stays small. Depends on 2.1. |
 
 ---
 
@@ -336,7 +337,7 @@ IDs and owners are from `IMPLEMENTATION_PLAN.md` §6. None are decided here; dec
 | D-01 | Evidence levels L1–L4; analyzer methodologies; performance data source | **Phase 6** (hard gate) |
 | D-02 | Default locale, URL strategy, numeral system. **Resolved 2026-12-12**: Arabic default, language prefix in the path, Western digits ([Spec 001](../specs/001-bilingual-app-shell/spec.md)) | Phase 1 |
 | D-03 | i18n solution (technical) | Phase 1 |
-| D-04 | Auth methods and account flows | Phase 2 |
+| D-04 | Auth methods and account flows. **Resolved 2026-12-24**: email and password with email confirmation and password reset; Google sign-in later ([Spec 003](../specs/003-account-sign-up-sign-in/spec.md)) | Phase 2 |
 | D-04b | Supabase vs. alternative (technical). **Resolved 2026-12-12**: Supabase ([Spec 002 plan](../specs/002-platform-kernel-data-foundation/plan.md)) | Phase 1 |
 | D-05 | Review and verification rules: who reviews, one-per-group, edit/withdraw, effect on Verified, "under review" visibility, appeal, reviewer process | Phases 4, 5 |
 | D-06 | Group creation, ownership, listing consent, filters, Arabic search | Phase 3 |
@@ -346,7 +347,7 @@ IDs and owners are from `IMPLEMENTATION_PLAN.md` §6. None are decided here; dec
 | D-10 | Test runner, validation library (technical) | Phase 1 |
 | D-11 | Language handling of user-generated content | Phase 4 |
 | D-12 | Visual direction, Arabic fonts, accessibility target | Phase 1 |
-| D-13 | Roles beyond owner/user and how they are provisioned | Phases 2, 4, 5 |
+| D-13 | Roles beyond owner/user and how they are provisioned. **Partly resolved 2026-12-24**: visitor and user only in Phase 2, admin added in Phase 3 ([Spec 003](../specs/003-account-sign-up-sign-in/spec.md)); the rest is open | Phases 2, 4, 5 |
 | D-14 | Rate limiting, observability, malware scanning (technical) | Phase 7 (and Phase 1 logging) |
 | D-15 | Analyzer compute strategy | Phase 6 |
 | D-16 | Hosting target and region | Phases 1 (environment plan), 7 |

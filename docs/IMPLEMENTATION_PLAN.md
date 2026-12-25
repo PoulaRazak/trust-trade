@@ -857,7 +857,7 @@ Marked per Principle IX. Items marked **Blocker** gate the milestone named; none
 | D-01 | Evidence levels L1–L4: adopt or not; criteria. Methodologies and data sources for Group, Review and Trading Performance Analysis; where performance data comes from | Product Lead | M5, D4/B5 |
 | D-02 | Default locale and locale URL strategy; numeral system. **Resolved 2026-12-12**: Arabic default, language prefix in the path, Western digits ([Spec 001](../specs/001-bilingual-app-shell/spec.md)) | Product Lead | F1 |
 | D-03 | i18n solution selection (technical, to be justified in plan) | Tech lead | F1 |
-| D-04 | Auth methods/providers and account flows | Product Lead + Tech | B2, F3 |
+| D-04 | Auth methods/providers and account flows. **Resolved 2026-12-24**: email and password with email confirmation and password reset; Google sign-in later ([Spec 003](../specs/003-account-sign-up-sign-in/spec.md)) | Product Lead + Tech | B2, F3 |
 | D-04b | Adopt Supabase vs. alternative Postgres stack. **Resolved 2026-12-12**: Supabase ([Spec 002 plan](../specs/002-platform-kernel-data-foundation/plan.md)) | Tech lead, ADR | D0/B0 |
 | D-05 | Review rules: who may review, one-per-group, edit/withdraw, effect of edits/evidence replacement on Verified, "under review" visibility, appeal/re-review, reviewer process (`TODO(VERIFICATION_PROCESS)`) | Product Lead | M3, M4 |
 | D-06 | Group creation, ownership establishment, listing consent; discovery filters and search; Arabic search needs | Product Lead | M2 |
@@ -867,7 +867,7 @@ Marked per Principle IX. Items marked **Blocker** gate the milestone named; none
 | D-10 | Test runner and validation library selection (technical) | Tech lead | F1/B1 |
 | D-11 | Language handling of user-generated content (tagging, display) | Product Lead | M3 |
 | D-12 | Visual design direction, Arabic font strategy, accessibility conformance target | Product Lead + Design | F1 |
-| D-13 | Roles beyond owner/user: reviewer, moderator, admin, and how they are provisioned | Product Lead | B2/B4 |
+| D-13 | Roles beyond owner/user: reviewer, moderator, admin, and how they are provisioned. **Partly resolved 2026-12-24**: visitor and user only in Phase 2, admin added in Phase 3 ([Spec 003](../specs/003-account-sign-up-sign-in/spec.md)); the rest is open | Product Lead | B2/B4 |
 | D-14 | Rate limiting, logging/observability tooling, malware scanning | Tech lead | B1, B6 |
 | D-15 | Analyzer compute strategy (on-read vs. precomputed) | Tech lead, with data | B5 |
 | D-16 | Hosting/deployment target and region (not assumed; the project has no deployment config) | Tech lead + Product Lead | M1 (env plan), M6 |
