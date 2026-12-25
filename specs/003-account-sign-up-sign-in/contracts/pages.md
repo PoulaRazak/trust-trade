@@ -15,6 +15,7 @@ All are under `/ar` and `/en`, so the routing rules of Spec 001 don't change.
 | `/{lang}/account` | Sent to `sign-in?next=/{lang}/account` | Name, email, creation date, "email confirmed", sign out |
 
 - Every page is `noindex`, works without JavaScript and is not streamed.
+- "Sent to" in the table works without JavaScript (research Decision 12). The page never contains protected data for someone who is sent away.
 - A successful sign-in goes to `next` if it is safe. Otherwise it goes to the home page.
 - After an error, the name and email stay filled in. A password is never sent back.
 - The error summary receives focus, and each error is linked to its field through `FormField`.

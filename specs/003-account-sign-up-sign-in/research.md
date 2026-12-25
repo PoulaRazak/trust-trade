@@ -2,7 +2,24 @@
 
 **Date**: 2026-12-24 | **Spec**: [spec.md](./spec.md)
 
-Facts marked **[V]** come from documentation but have not been run here yet. Each has a check in the first implementation tasks, before code depends on it.
+The facts the design depends on were run here on 2026-12-25 with throwaway code (tasks T003 and T004).
+
+## Checked on this computer
+
+| Fact | Result |
+|---|---|
+| Memory of the local stack | Passes. Database about 72 MB, gateway 113 MB, sign-in 11 MB, inbox 8 MB, just after the start. First start with downloads: 43 seconds |
+| Page and form without JavaScript | Passes in Chromium with `instant = false` outside `loading.tsx`: content shows, an error keeps the typed value, and the redirect after a Server Action works |
+| `redirect()` in a page without JavaScript | **Fails.** The answer is a 200 with an empty page, because Next.js has already started it. No protected content is sent. See Decision 12 |
+| `server-only` in `proxy.ts` | Works |
+| Language condition in the email subject | Works, and in the body |
+| "Email not confirmed" only with the right password | Yes: `email_not_confirmed`. A wrong password and an unknown address both give `invalid_credentials` |
+| Confirmation links | A newer link stops the older one, and a link works once. Both failures give `otp_expired` |
+| Sign-up with a confirmed address | Supabase answers `user_already_exists` |
+| `getClaims()` | Returns the session id. It checks the token locally (ES256) and fetches the public keys once per server process, not per request |
+| `next build` without any setting | Works while settings are read only when a request arrives |
+
+Not checked: other browsers, and the refresh of an expired session (T017 to T019).
 
 ## Decision 1: Sign-in service
 
@@ -28,7 +45,6 @@ Facts marked **[V]** come from documentation but have not been run here yet. Eac
 - **Rationale**: FR-011 forbids page scripts from reading session credentials. Supabase's guide calls `httpOnly` unnecessary because it expects a browser client; we have none.
 - **Refresh**: Server Components can't write cookies, so `proxy.ts` refreshes an expired token. It does this only when a session cookie is present, so visitors without one pay nothing. It copies the library's cache headers to the response, so no shared cache can keep one person's cookie.
 - **Never** use `getSession()` for a decision: it does not check the token. Use `getClaims()`.
-- **[V]** Whether a `server-only` import works in `proxy.ts`.
 
 ## Decision 4: Who may read what
 
@@ -77,7 +93,6 @@ Facts marked **[V]** come from documentation but have not been run here yet. Eac
 - The display name is **not** put in the email. Otherwise anyone could send their own text to a stranger's inbox through us.
 - **Local and CI**: Mailpit, part of the Supabase stack, catches every email. Tests read it through its API.
 - **Real sending**: needs an SMTP service. Supabase's built-in one sends 2 emails an hour, and new free projects can't change its templates.
-- **[V]** The language condition also works in the subject line.
 
 ## Decision 11: Confirming with a button
 
@@ -90,7 +105,7 @@ Facts marked **[V]** come from documentation but have not been run here yet. Eac
 - Forms use Server Actions with `useActionState`, which submit without JavaScript.
 - Streamed content needs a small script to appear. So the account pages must not stream: they block on the server (`export const instant = false`) and sit outside `app/[lang]/loading.tsx`, which moves into a route group with the other pages.
 - The header streams its account link. Its placeholder is a working link to `/account`, which sends visitors to sign-in and has the sign-out button. No page depends on the script.
-- **[V]** This is the first thing to try, before the pages are built.
+- **Sending people to another page**: `redirect()` in a page needs JavaScript here. So a page that sends people away returns one shared component, `components/account/go-to.tsx`: a refresh tag, a visible link, and a script that moves at once when JavaScript is on. It is a convenience only; the server has already refused the data. `redirect()` inside a Server Action works without JavaScript and stays.
 
 ## Decision 13: Test mix
 
