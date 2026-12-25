@@ -67,6 +67,31 @@ export async function mails(email: string, count = 1): Promise<Mail[]> {
   throw new Error("The email did not arrive.");
 }
 
+/**
+ * Just after the stack starts, the sign-in service can miss our email template. It then
+ * sends its own text, without our link, and loads the template about 10 seconds later.
+ */
+export async function waitForEmailTemplate() {
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const email = newEmail();
+    const response = await fetch(`${process.env.SUPABASE_URL}/auth/v1/signup`, {
+      method: "POST",
+      headers: {
+        apikey: process.env.SUPABASE_PUBLISHABLE_KEY!,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        email,
+        password: randomUUID(),
+        data: { display_name: "Template check", language: "en" },
+      }),
+    });
+    if (response.ok && (await mails(email))[0].Subject.includes("Trust Trade")) return;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+  }
+  throw new Error("The sign-in service did not load supabase/templates/confirmation.html.");
+}
+
 export const admin = connect();
 
 export async function cleanUp() {

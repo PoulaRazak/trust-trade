@@ -4,3 +4,5 @@ reviews:
   path_filters:
     - "!specs/**"
     - "!docs/**"
+    # Keeps large pull requests under the limit of 100 files. CI runs the tests.
+    - "!tests/**"

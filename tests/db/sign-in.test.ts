@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import {
-  admin, cleanUp, mails, newBrowser, newEmail, nextHeaders, useBrowser, useLocalStack, type Browser,
+  admin, cleanUp, mails, newBrowser, newEmail, nextHeaders, useBrowser, useLocalStack, waitForEmailTemplate, type Browser,
 } from "./account-helpers";
 
 vi.mock("next/headers", () => nextHeaders);
@@ -34,6 +34,7 @@ describe("sign in, sessions and access, on the local stack", () => {
   let email: string;
   beforeAll(async () => {
     useLocalStack();
+    await waitForEmailTemplate();
     vi.spyOn(console, "log").mockImplementation((line) => void lines.push(String(line)));
     ({ signUp } = await import("@/modules/identity-access/application/sign-up"));
     ({ confirmEmail: confirm } = await import("@/modules/identity-access/application/confirm-email"));

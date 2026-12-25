@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
-import { admin, cleanUp, mails, newBrowser, newEmail, nextHeaders, useBrowser, useLocalStack } from "./account-helpers";
+import { admin, cleanUp, mails, newBrowser, newEmail, nextHeaders, useBrowser, useLocalStack, waitForEmailTemplate } from "./account-helpers";
 
 vi.mock("next/headers", () => nextHeaders);
 let signUp: typeof import("@/modules/identity-access/application/sign-up").signUp;
@@ -22,6 +22,7 @@ const age = (email: string, interval: string) =>
 describe("sign up and confirm, on the local stack", () => {
   beforeAll(async () => {
     useLocalStack();
+    await waitForEmailTemplate();
     ({ signUp } = await import("@/modules/identity-access/application/sign-up"));
     ({ resendConfirmation: resend } = await import("@/modules/identity-access/application/resend-confirmation"));
     ({ confirmEmail: confirm } = await import("@/modules/identity-access/application/confirm-email"));
