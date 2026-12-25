@@ -40,6 +40,7 @@ Each environment uses its own database. See `data-model.md` Environment.
 getSql(): Sql                           // lazily created connection from DATABASE_URL; server-only
 checkDatabase(): Promise<Result<void>>  // select 1, 3-second timeout; failure -> temporarily_unavailable
 withTransaction<T>(fn: (tx: Sql) => Promise<T>): Promise<T>   // commit on success, roll back on any throw
+withUserTransaction<T>(userId: string, fn: (tx: Sql) => Promise<T>): Promise<T>   // Spec 003: as one person, with Row Level Security
 mapDbError(error: unknown): AppError    // table in errors-and-validation.md
 ```
 
@@ -62,9 +63,11 @@ Connection: the harness reads `DATABASE_URL` from the environment. If it is unse
 
 CI also runs `db:reset`, then `supabase migration up`, which must report nothing to apply (a repeat is a no-op, FR-007).
 
+Temporary test databases get a minimal copy of the `auth` schema (`auth.users`, `auth.uid()`), because migrations refer to it. The account tests use the real local stack (Spec 003).
+
 ## Allowed-tables list
 
-`tests/db/allowed-tables.ts` exports the list of tables permitted in `public`. It is empty in this Spec. A later Spec that creates a table adds its name there, in the same change as the migration and the table's Row Level Security policy. Reviewers treat any edit to this list as a scope check (Constitution II, III, VIII).
+`tests/db/allowed-tables.ts` exports the list of tables permitted in `public`. It is empty in this Spec. Tables outside `public` are listed next to it (Spec 003). A later Spec that creates a table adds its name there, in the same change as the migration and the table's Row Level Security policy. Reviewers treat any edit to this list as a scope check (Constitution II, III, VIII).
 
 ## Out of scope
 

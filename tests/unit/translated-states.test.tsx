@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, test, vi } from "vitest";
-import Loading from "@/app/[lang]/loading";
+import Loading from "@/app/[lang]/(site)/loading";
 import { StateMessage } from "@/components/ui/state-message";
 import { loadDictionary } from "@/i18n/dictionaries";
 

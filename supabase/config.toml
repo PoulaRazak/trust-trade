@@ -51,6 +51,10 @@ otp_expiry = 86400
 # Our own limit is one a minute. Kept low so that it never refuses first.
 max_frequency = "1s"
 
+[auth.email.template.confirmation]
+subject = "{{ if eq .Data.language \"ar\" }}تأكيد بريدك الإلكتروني في Trust Trade{{ else }}Confirm your email address for Trust Trade{{ end }}"
+content_path = "./supabase/templates/confirmation.html"
+
 [edge_runtime]
 enabled = false
 

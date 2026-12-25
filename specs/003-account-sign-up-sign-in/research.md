@@ -97,7 +97,7 @@ Not checked: other browsers, and the refresh of an expired session (T017 to T019
 ## Decision 11: Confirming with a button
 
 - The link opens `/{lang}/confirm-email?token_hash=...`. Opening it changes nothing. The button sends the token in a form, which confirms the address. Email scanners therefore don't use the link up.
-- The page sends `Referrer-Policy: no-referrer` and has no outside links.
+- The page sends `Referrer-Policy: strict-origin`, which never includes the path or token, and has no outside links. `no-referrer` was tried first: browsers then send `Origin: null` with the form, and Next refuses it when JavaScript is off.
 - Confirming creates a Supabase session. We end it at once and send the person to sign in (Spec, Assumptions).
 
 ## Decision 12: Working without JavaScript

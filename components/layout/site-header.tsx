@@ -8,7 +8,7 @@ export function SiteHeader({
 }: {
   homeHref: string;
   name: string;
-  /** The language switcher. */
+  /** The account links and the language switcher. */
   children?: ReactNode;
 }) {
   return (

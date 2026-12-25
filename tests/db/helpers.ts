@@ -37,6 +37,24 @@ export function connect(database?: string): Sql {
   return postgres(target.toString(), { max: 1, onnotice: () => {} });
 }
 
+/**
+ * The parts of Supabase's `auth` schema that migrations use. An empty database has none.
+ * Only for the temporary databases below: the local database holds the real schema.
+ */
+const AUTH_STUB = `
+  create schema auth;
+  grant usage on schema auth to anon, authenticated, service_role;
+  create table auth.users (
+    id uuid primary key default gen_random_uuid(),
+    email text unique,
+    raw_user_meta_data jsonb,
+    email_confirmed_at timestamptz,
+    created_at timestamptz not null default now()
+  );
+  create function auth.uid() returns uuid language sql stable as $$
+    select (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')::uuid
+  $$;`;
+
 export async function createDatabase() {
   const name = `tt_test_${randomUUID().replace(/-/g, "")}`;
   const admin = connect();
@@ -44,6 +62,7 @@ export async function createDatabase() {
   await admin.end();
 
   const sql = connect(name);
+  await sql.unsafe(AUTH_STUB);
   const target = new URL(databaseUrl());
   target.pathname = `/${name}`;
   return {

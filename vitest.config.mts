@@ -12,6 +12,12 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
+    // Fake settings, so that code reading `platform/config` can run.
+    env: {
+      SUPABASE_URL: "http://127.0.0.1:54321",
+      SUPABASE_PUBLISHABLE_KEY: "PUBLISHABLE_KEY",
+      ATTEMPT_HASH_KEY: "for-tests-only-never-a-real-key-000",
+    },
     include: ["tests/unit/**/*.test.{ts,tsx}"],
     setupFiles: ["tests/unit/setup.ts"],
   },

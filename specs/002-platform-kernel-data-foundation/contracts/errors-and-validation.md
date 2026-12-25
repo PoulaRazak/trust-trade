@@ -14,6 +14,7 @@ class AppError { kind: ErrorKind; fieldErrors?: Record<string, FieldCode>; cause
 type Result<T> = { ok: true, data: T } | { ok: false, error: PublicError }
 type PublicError = { kind: ErrorKind; fieldErrors?: Record<string, FieldCode> }   // safe to send to the browser
 type FieldCode = "required" | "too_short" | "too_long" | "invalid_format" | "invalid_option"
+               | "reserved" | "already_used"   // set by a use case, never by a schema (Spec 003)
 
 statusFor(kind): number                 // table in data-model.md Error Kind.HttpStatus
 messageKeyFor(kind): string             // table in data-model.md Error Kind.MessageKey

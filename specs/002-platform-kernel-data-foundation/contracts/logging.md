@@ -8,7 +8,7 @@
 logger.debug|info|warn|error(event: string, fields?: LogFields): void
 requestLogger(): Promise<RequestLogger>      // request-time code only; same methods, requestId already set
 logSecurityEvent(name: SecurityEvent, fields?: LogFields): void
-type SecurityEvent = "auth.sign_in_failed" | "access.denied" | "evidence.accessed"
+type SecurityEvent = "auth.sign_in_failed" | "auth.rate_limited" | "access.denied" | "evidence.accessed"
 ```
 
 - Output: one JSON object per line on standard output.
@@ -39,7 +39,7 @@ Adding an approved field, a security event name or a redaction pattern is a code
 ## Security events (Spec FR-024)
 
 - `logSecurityEvent` writes `level: "warn"`, `securityEvent: <name>` and the approved fields. It does not write who the user is or what they tried to read.
-- Only the three catalogued names are accepted by type and at run time. A later Spec adds a name to the catalogue; the logging approach does not change.
+- Only the four catalogued names are accepted by type and at run time. A later Spec adds a name to the catalogue; the logging approach does not change.
 - Later Specs decide when to call it (failed sign-in, authorization denial, evidence access).
 
 ## Not in this contract

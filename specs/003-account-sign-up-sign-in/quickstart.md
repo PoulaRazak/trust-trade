@@ -19,7 +19,7 @@ The local inbox (Mailpit) address is shown by `npx supabase status`.
 | `npm run check` | Lint, build and unit tests pass |
 | `npm run test:db` | Row policy, trigger, limits, 7-day and 30-day tests pass |
 | `npm run test:e2e -- --project=chromium` | Existing pages pass without a database |
-| `npm run test:e2e -- --project=accounts` | Account journeys pass in both languages |
+| `npm run test:e2e:accounts` | Account journeys pass in both languages |
 | `npm run check:secrets`, `npm run check:migrations` | Pass |
 
 ## 3. Check by hand, in Arabic and English

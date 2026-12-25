@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit reviews code only, not specs or other documents.
+reviews:
+  path_filters:
+    - "!specs/**"
+    - "!docs/**"

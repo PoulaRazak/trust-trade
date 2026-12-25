@@ -3,10 +3,19 @@
 const MINIMUM_LENGTH = 8;
 const PLACEHOLDER_PASSWORD = "PASSWORD";
 
+/** Settings whose value must never reach a browser. */
+export const SECRET_SETTINGS = [
+  "DATABASE_URL",
+  "SUPABASE_PUBLISHABLE_KEY",
+  "ATTEMPT_HASH_KEY",
+  "TT_SECRET_SENTINEL",
+];
+
 const PATTERNS = {
   "private key": /-----BEGIN [A-Z ]*PRIVATE KEY-----/g,
   "connection string with a password":
     /\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|rediss?|amqps?):\/\/[^\s:/@'"`]*:([^\s/@'"`]+)@/g,
+  "Supabase secret key": /\bsb_secret_[\w-]{16,}/g,
   token: /\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]{8,}/g,
 };
 

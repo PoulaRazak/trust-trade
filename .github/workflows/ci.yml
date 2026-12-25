@@ -70,4 +70,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      # Before the stack starts: the public pages must work without it.
       - run: npm run test:e2e -- --project=chromium
+      - run: npm run db:start
+      - run: npm run test:e2e:accounts
+      - if: always()
+        run: npm run db:stop

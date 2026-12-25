@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { lang } from "next/root-params";
+import { Suspense } from "react";
+import { AccountLink, AccountNav } from "@/components/layout/account-nav";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -8,6 +10,7 @@ import { DEFAULT_LOCALE, hasLocale, LANGUAGES, LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { MessagesProvider } from "@/i18n/messages-provider";
 import { fontVariables } from "../fonts";
+import { signOutAction } from "./(account)/actions";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -39,7 +42,16 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
         >
           <SkipLink label={dictionary.nav.skipToContent} />
           <SiteHeader homeHref={`/${locale}`} name={dictionary.site.name}>
-            <LanguageSwitcher current={locale} />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Suspense fallback={<AccountLink locale={locale} label={dictionary.account.nav.account} />}>
+                <AccountNav
+                  locale={locale}
+                  labels={dictionary.account.nav}
+                  signOut={signOutAction.bind(null, locale)}
+                />
+              </Suspense>
+              <LanguageSwitcher current={locale} />
+            </div>
           </SiteHeader>
           <main
             id="main-content"

@@ -3,6 +3,13 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 const SECRET = "sentinel-do-not-print-7d1c";
 const URL_OK = "postgresql://USER:PASSWORD@localhost:5432/DATABASE";
+const REQUIRED = {
+  APP_ENV: "local",
+  DATABASE_URL: URL_OK,
+  SUPABASE_URL: "http://127.0.0.1:54321",
+  SUPABASE_PUBLISHABLE_KEY: "publishable",
+  ATTEMPT_HASH_KEY: "k".repeat(32),
+};
 
 async function load() {
   return (await import("@/platform/config")).loadServerEnv;
@@ -24,15 +31,15 @@ function messageOf(run: () => unknown) {
 describe("loadServerEnv", () => {
   beforeEach(() => {
     vi.resetModules();
-    stub({ APP_ENV: "local", DATABASE_URL: URL_OK, LOG_LEVEL: undefined });
+    stub({ ...REQUIRED, LOG_LEVEL: undefined, CLIENT_IP_HEADER: undefined });
   });
   afterEach(() => vi.unstubAllEnvs());
 
   test("parses valid settings and defaults LOG_LEVEL to info", async () => {
-    expect((await load())()).toEqual({ APP_ENV: "local", DATABASE_URL: URL_OK, LOG_LEVEL: "info" });
+    expect((await load())()).toEqual({ ...REQUIRED, LOG_LEVEL: "info" });
   });
 
-  test.each(["APP_ENV", "DATABASE_URL"])("names a missing %s", async (name) => {
+  test.each(Object.keys(REQUIRED))("names a missing %s", async (name) => {
     stub({ [name]: undefined });
     const loadServerEnv = await load();
     expect(messageOf(loadServerEnv)).toContain(`${name}: missing`);
@@ -49,8 +56,11 @@ describe("loadServerEnv", () => {
     ["APP_ENV", "not one of local, preview, production"],
     ["DATABASE_URL", "not a postgres URL"],
     ["LOG_LEVEL", "not one of debug, info, warn, error"],
+    ["SUPABASE_URL", "not an http(s) URL"],
+    ["ATTEMPT_HASH_KEY", "shorter than 32 characters"],
+    ["CLIENT_IP_HEADER", "not a header name"],
   ])("explains an invalid %s without printing the value", async (name, reason) => {
-    stub({ [name]: SECRET });
+    stub({ [name]: name === "CLIENT_IP_HEADER" ? `${SECRET} x` : SECRET });
     const message = messageOf(await load());
     expect(message).toContain(`${name}: invalid ${reason}`);
     expect(message).not.toContain(SECRET);
@@ -61,6 +71,14 @@ describe("loadServerEnv", () => {
     const message = messageOf(await load());
     expect(message).toContain("DATABASE_URL: invalid not a postgres URL");
     expect(message).not.toContain(SECRET);
+  });
+
+  test.each(["preview", "production"])("needs CLIENT_IP_HEADER in %s", async (appEnv) => {
+    stub({ APP_ENV: appEnv });
+    expect(messageOf(await load())).toContain("CLIENT_IP_HEADER: missing");
+    vi.resetModules();
+    stub({ CLIENT_IP_HEADER: "x-real-ip" });
+    expect((await load())().CLIENT_IP_HEADER).toBe("x-real-ip");
   });
 
   test("caches the first result", async () => {

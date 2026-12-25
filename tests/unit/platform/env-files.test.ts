@@ -27,6 +27,11 @@ describe("environment files", () => {
       APP_ENV: "local",
       DATABASE_URL: "postgresql://USER:PASSWORD@localhost:5432/DATABASE",
       LOG_LEVEL: "info",
+      SUPABASE_URL: "http://127.0.0.1:54321",
+      SUPABASE_PUBLISHABLE_KEY: "PUBLISHABLE_KEY",
+      // Too short on purpose, so that a copied placeholder is refused at start-up.
+      ATTEMPT_HASH_KEY: "REPLACE_WITH_RANDOM_TEXT",
+      CLIENT_IP_HEADER: "",
     });
   });
 });

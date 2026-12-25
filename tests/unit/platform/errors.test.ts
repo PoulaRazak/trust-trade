@@ -40,6 +40,8 @@ describe("error core", () => {
       "forms.validation.tooLong",
       "forms.validation.invalidFormat",
       "forms.validation.invalidOption",
+      "forms.validation.reserved",
+      "forms.validation.alreadyUsed",
     ]);
   });
 
