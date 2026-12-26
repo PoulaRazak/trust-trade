@@ -16,3 +16,5 @@ export type ConfirmResult = Result<{ status: "confirmed" | "link_invalid" }>;
 export type SignInResult = Result<{
   status: "signed_in" | "rejected" | "confirm_first" | "wait";
 }>;
+export type ResetRequestResult = Result<{ status: "check_email" }>;
+export type ResetPasswordResult = Result<{ status: "changed" | "link_invalid" }>;

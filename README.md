@@ -50,7 +50,7 @@ Postgres and the sign-in service run locally in Docker through the Supabase CLI,
 
 Migrations live in `supabase/migrations/`, are wrapped in `begin;` and `commit;`, and are never edited once merged: a mistake is fixed by a new one. After pulling new migrations, run `npm run db:reset`.
 
-No email leaves your computer: confirmation emails arrive in a local inbox, at the `MAILPIT_URL` shown by `npx supabase status -o env`.
+No email leaves your computer: confirmation and password reset emails arrive in a local inbox, at the `MAILPIT_URL` shown by `npx supabase status -o env`. After a change in `supabase/config.toml` or `supabase/templates/`, run `npm run db:stop` and `npm run db:start`, which keep your data.
 
 On a computer with 8 GB of memory, run the build, the database tests and the browser tests one at a time.
 
@@ -72,4 +72,4 @@ The end-to-end tests are separate and need the Playwright browsers:
 - `npm run test:e2e` tests the public pages, without a database.
 - `npm run test:e2e:accounts` tests the account pages. It needs the database started and uses only the local one.
 
-More detail: [foundation](specs/002-platform-kernel-data-foundation/quickstart.md) and [accounts](specs/003-account-sign-up-sign-in/quickstart.md) quickstarts.
+More detail: [foundation](specs/002-platform-kernel-data-foundation/quickstart.md), [accounts](specs/003-account-sign-up-sign-in/quickstart.md) and [password reset](specs/004-password-reset/quickstart.md) quickstarts.

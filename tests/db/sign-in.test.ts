@@ -175,6 +175,25 @@ describe("sign in, sessions and access, on the local stack", () => {
     await signOut();
   });
 
+  test("a sign-in that overlaps a password change is refused and leaves no session", async () => {
+    const changing = await ready("Overlap");
+    const auth = await import("@supabase/supabase-js");
+    const original = auth.AuthClient.prototype.signInWithPassword;
+    // The old password is accepted, and the change is saved before the session is.
+    const check = vi.spyOn(auth.AuthClient.prototype, "signInWithPassword").mockImplementation(async function (
+      this: InstanceType<typeof auth.AuthClient>,
+      ...input
+    ) {
+      const result = await original.apply(this, input);
+      await admin`update auth.users set encrypted_password = 'changed meanwhile' where email = ${changing}`;
+      return result;
+    });
+    expect(await enter(changing)).toEqual(status("rejected"));
+    check.mockRestore();
+    expect(await sessions(changing)).toHaveLength(0);
+    expect(browser.jar.size).toBe(0);
+  });
+
   test("a changed token is not accepted", async () => {
     await enter(email);
     const chunks = [...browser.jar].filter(([name]) => name.startsWith("tt-session"));

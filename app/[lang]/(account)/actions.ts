@@ -6,7 +6,9 @@ import type { FormState } from "@/components/account/form-state";
 import { DEFAULT_LOCALE, hasLocale, type Locale } from "@/i18n/config";
 import { confirmEmail } from "@/modules/identity-access/application/confirm-email";
 import { getRequestContext } from "@/modules/identity-access/application/request-context";
+import { requestPasswordReset } from "@/modules/identity-access/application/request-password-reset";
 import { resendConfirmation } from "@/modules/identity-access/application/resend-confirmation";
+import { resetPassword } from "@/modules/identity-access/application/reset-password";
 import { safeReturnPath } from "@/modules/identity-access/application/return-path";
 import { signIn } from "@/modules/identity-access/application/sign-in";
 import { signOut } from "@/modules/identity-access/application/sign-out";
@@ -70,6 +72,32 @@ export async function signInAction(lang: string, _: FormState, form: FormData): 
     redirect(safeReturnPath(text(form, "next")) ?? `/${known(lang)}`);
   }
   return answer(result, values);
+}
+
+export async function forgotPasswordAction(
+  lang: string,
+  _: FormState,
+  form: FormData,
+): Promise<FormState> {
+  const values = { email: text(form, "email") };
+  return answer(
+    await handleBoundary("account.request_password_reset", async () =>
+      requestPasswordReset(values, await getRequestContext(known(lang)), (task) =>
+        after(async () => {
+          await handleBoundary("account.send_password_reset", task);
+        }),
+      ),
+    ),
+    values,
+  );
+}
+
+export async function resetPasswordAction(_: FormState, form: FormData): Promise<FormState> {
+  return answer(
+    await handleBoundary("account.reset_password", () =>
+      resetPassword({ tokenHash: text(form, "tokenHash"), password: text(form, "password") }),
+    ),
+  );
 }
 
 export async function signOutAction(lang: string): Promise<void> {

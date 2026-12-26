@@ -42,4 +42,7 @@ const newPassword = z.string().superRefine((value, context) => {
 export const signUpInput = z.strictObject({ displayName, email, password: newPassword });
 export const resendInput = z.strictObject({ email });
 export const signInInput = z.strictObject({ email, password: z.string().min(1) });
-export const confirmInput = z.strictObject({ tokenHash: z.string().regex(/^[\w-]{1,200}$/) });
+/** The single-use token in the address of a confirmation or reset link. */
+export const tokenInput = z.strictObject({ tokenHash: z.string().regex(/^[\w-]{1,200}$/) });
+export const resetRequestInput = z.strictObject({ email });
+export const newPasswordInput = z.strictObject({ password: newPassword });

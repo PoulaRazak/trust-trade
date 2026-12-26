@@ -34,6 +34,8 @@ enabled = false
 [auth]
 enabled = true
 site_url = "http://localhost:3000"
+# Labels only, never opened: they tell the reset email which language to use.
+additional_redirect_urls = ["https://language.invalid/ar", "https://language.invalid/en"]
 minimum_password_length = 8
 
 # Our server is one visitor to Supabase. High here only so that the tests can run;
@@ -54,6 +56,16 @@ max_frequency = "1s"
 [auth.email.template.confirmation]
 subject = "{{ if eq .Data.language \"ar\" }}تأكيد بريدك الإلكتروني في Trust Trade{{ else }}Confirm your email address for Trust Trade{{ end }}"
 content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "{{ $ar := eq .Data.language \"ar\" }}{{ if eq .RedirectTo \"https://language.invalid/ar\" }}{{ $ar = true }}{{ else if eq .RedirectTo \"https://language.invalid/en\" }}{{ $ar = false }}{{ end }}{{ if $ar }}تعيين كلمة مرور جديدة في Trust Trade{{ else }}Set a new password for Trust Trade{{ end }}"
+content_path = "./supabase/templates/recovery.html"
+
+# Tells the owner. Sent by the service itself after every password change.
+[auth.email.notification.password_changed]
+enabled = true
+subject = "{{ if eq .Data.language \"ar\" }}تم تغيير كلمة مرورك في Trust Trade{{ else }}Your Trust Trade password was changed{{ end }}"
+content_path = "./supabase/templates/password-changed.html"
 
 [edge_runtime]
 enabled = false

@@ -179,7 +179,7 @@ authorization on the server.
 | Spec | Capability | Notes |
 |---|---|---|
 | **2.1 Account Sign-up & Sign-in** | Registration, email confirmation, authentication, sessions, minimal profile, role foundation | [Spec 003](../specs/003-account-sign-up-sign-in/spec.md), built and tested locally; hand checks and review are open. If D-13 introduces multiple provisioned roles, role management may split into its own Spec. |
-| **2.2 Password Reset** | Account recovery by email | [Spec 004](../specs/004-password-reset/spec.md). Separate so that each pull request stays small. Depends on 2.1. |
+| **2.2 Password Reset** | Account recovery by email | [Spec 004](../specs/004-password-reset/spec.md), built and tested locally; hand checks and review are open. Separate so that each pull request stays small. Depends on 2.1. |
 
 ---
 

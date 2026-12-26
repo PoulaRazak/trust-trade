@@ -29,19 +29,26 @@ function local(name: string) {
 export const newEmail = () =>
   `${process.env.ACCOUNT_TESTS_RUN}-${randomUUID().slice(0, 8)}@example.test`;
 
-/** The confirmation link's path, as the person would open it. */
-export async function confirmPath(email: string): Promise<string> {
+/** The path in the newest email about `page`, as the person would open it. */
+async function mailedPath(email: string, page: string): Promise<string> {
   const inbox = local("ACCOUNT_TESTS_INBOX");
   let path = "";
   await expect(async () => {
     const query = encodeURIComponent(`to:"${email}"`);
     const { messages } = await (await fetch(`${inbox}/api/v1/search?query=${query}`)).json();
-    const mail = await (await fetch(`${inbox}/api/v1/message/${messages[0].ID}`)).json();
-    const link = new URL(mail.HTML.match(/href="([^"]+)"/)[1]);
+    const bodies = await Promise.all(
+      messages.map(async ({ ID }: { ID: string }) => (await (await fetch(`${inbox}/api/v1/message/${ID}`)).json()).HTML),
+    );
+    const links = bodies.map((html) => new URL(html.match(/href="([^"]+)"/)[1]));
+    const link = links.find(({ pathname }) => pathname.endsWith(`/${page}`))!;
     path = link.pathname + link.search;
   }).toPass({ timeout: 10_000 });
   return path;
 }
+export const confirmPath = (email: string) => mailedPath(email, "confirm-email");
+export const resetPath = (email: string) => mailedPath(email, "reset-password");
+/** The notice after a change. Its link asks for a new reset. */
+export const noticePath = (email: string) => mailedPath(email, "forgot-password");
 
 /** Moves the last email a minute back, so the one-a-minute limits allow the next. */
 export async function allowNextEmail(email: string) {

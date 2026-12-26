@@ -1,6 +1,6 @@
 import { statelessClient } from "@/platform/auth";
 import type { Lang } from "../contracts";
-import { mapProviderError } from "./provider-errors";
+import { isDeadLink, mapProviderError } from "./provider-errors";
 import { run } from "./run";
 
 export { checkSignInService } from "@/platform/auth";
@@ -56,8 +56,7 @@ export async function confirmAddress(tokenHash: string): Promise<boolean> {
   const client = statelessClient();
   const { data, error } = await client.auth.verifyOtp({ type: "email", token_hash: tokenHash });
   if (error) {
-    // Expired, used and replaced links look the same.
-    if (error.status !== undefined && [400, 403, 404, 422].includes(error.status)) return false;
+    if (isDeadLink(error)) return false;
     throw mapProviderError(error);
   }
   if (data.session) await client.auth.admin.signOut(data.session.access_token, "local");

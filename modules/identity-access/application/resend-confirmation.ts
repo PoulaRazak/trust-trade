@@ -23,7 +23,8 @@ export async function resendConfirmation(
   return { ok: true, data: { status: "check_email" } };
 }
 
-async function sendIfUnconfirmed(email: string) {
+/** Also used when an unconfirmed account asks for a password reset. */
+export async function sendIfUnconfirmed(email: string) {
   // Only a real email is counted, so nobody can use up the limit of an unused address.
   if ((await findAccountState(email)) !== "unconfirmed") return;
   const attempt = await beginAttempt("confirmation_email", [email]);
