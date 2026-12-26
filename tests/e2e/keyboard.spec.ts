@@ -17,8 +17,10 @@ for (const lang of ["ar", "en"]) {
     const order = [
       page.locator('a[href="#main-content"]'),
       header.getByRole("link", { name: "Trust Trade" }),
+      header.locator(`a[href="/${lang}/sign-in"]`),
       header.locator("a[hreflang]"),
     ];
+    await expect(order[2]).toBeVisible(); // it replaces a placeholder
     for (const element of order) {
       await page.keyboard.press(tabKey(browserName));
       await expect(element).toBeFocused();
@@ -26,9 +28,9 @@ for (const lang of ["ar", "en"]) {
       await expect(element).not.toHaveCSS("outline-style", "none");
     }
 
-    const home = (await order[1].boundingBox())!;
-    const other = (await order[2].boundingBox())!;
-    expect(lang === "ar" ? home.x > other.x : home.x < other.x).toBe(true);
+    const boxes = await Promise.all(order.slice(1).map((element) => element.boundingBox()));
+    const across = boxes.map((box) => (lang === "ar" ? -box!.x : box!.x));
+    expect(across).toEqual([...across].sort((a, b) => a - b));
   });
 
   test(`/${lang}: the skip link moves focus to the main content`, async ({ page, browserName }) => {

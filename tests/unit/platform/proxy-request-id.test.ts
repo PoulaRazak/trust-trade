@@ -17,15 +17,15 @@ const forwarded = (response: Response) =>
 describe("proxy request identifier", () => {
   test.each(["/ar", "/en/unknown", "/not-a-language-path/x"])(
     "forwards a fresh identifier for %s",
-    (path) => {
-      const response = call(path);
+    async (path) => {
+      const response = await call(path);
       expect(forwarded(response)).toMatch(UUID);
-      expect(forwarded(call(path))).not.toBe(forwarded(response));
+      expect(forwarded(await call(path))).not.toBe(forwarded(response));
     },
   );
 
-  test("leaves redirects as they were", () => {
-    const response = call("/");
+  test("leaves redirects as they were", async () => {
+    const response = await call("/");
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toMatch(/\/(ar|en)$/);
     expect(response.headers.get("cache-control")).toBe("no-store");

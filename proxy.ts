@@ -1,16 +1,23 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { LANGUAGE_COOKIE, RESERVED_NOT_FOUND_PATH } from "./i18n/config";
 import { resolveRoute } from "./i18n/resolve";
+import { refreshSession } from "./platform/auth/refresh";
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const decision = resolveRoute(
     request.nextUrl.pathname,
     request.cookies.get(LANGUAGE_COOKIE)?.value,
   );
+  // Before the headers are copied, because it can replace the session cookie in them.
+  const addSession = decision.kind === "pass" ? await refreshSession(request) : undefined;
   // A fresh identifier for the logs, replacing anything the client sent.
   const headers = new Headers(request.headers);
   headers.set("x-request-id", crypto.randomUUID());
-  if (decision.kind === "pass") return NextResponse.next({ request: { headers } });
+  if (decision.kind === "pass") {
+    const response = NextResponse.next({ request: { headers } });
+    addSession?.(response);
+    return response;
+  }
 
   const url = request.nextUrl.clone();
   if (decision.kind === "notFound") {

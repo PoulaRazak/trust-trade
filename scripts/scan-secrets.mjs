@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { findValues, isUsable, scanHistory } from "./lib/scan-secrets.mjs";
+import { findValues, isUsable, scanHistory, SECRET_SETTINGS } from "./lib/scan-secrets.mjs";
 
 // So that a local run checks the real local values too. Existing variables win.
 if (existsSync(".env.local")) process.loadEnvFile(".env.local");
@@ -27,10 +27,7 @@ const fail = (message) => {
 
 if (modes.includes("--build")) {
   if (!existsSync(".next/static")) fail("check:secrets needs a build. Run: npm run build");
-  const needles = [
-    { name: "DATABASE_URL", value: process.env.DATABASE_URL },
-    { name: "TT_SECRET_SENTINEL", value: sentinel },
-  ];
+  const needles = SECRET_SETTINGS.map((name) => ({ name, value: process.env[name] }));
   if (!needles.some(isUsable)) {
     fail("check:secrets has no value to look for. Set DATABASE_URL in .env.local.");
   }

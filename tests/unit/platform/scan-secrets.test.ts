@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
-import { findValues, scanHistory } from "../../../scripts/lib/scan-secrets.mjs";
+import { findValues, scanHistory, SECRET_SETTINGS } from "../../../scripts/lib/scan-secrets.mjs";
 
 // Built at run time, so this file never trips the history scan itself.
 const url = (password: string) => ["postgresql://app", `${password}@db.example.test/x`].join(":");
@@ -30,11 +30,21 @@ describe("findValues", () => {
   });
 });
 
+test("every secret setting is looked for in browser output", () => {
+  expect(SECRET_SETTINGS).toEqual([
+    "DATABASE_URL",
+    "SUPABASE_PUBLISHABLE_KEY",
+    "ATTEMPT_HASH_KEY",
+    "TT_SECRET_SENTINEL",
+  ]);
+});
+
 describe("scanHistory", () => {
   test.each([
     ["private key", keyHeader],
     ["connection string with a password", url("s3cr3t")],
     ["token", jwt],
+    ["Supabase secret key", ["sb", "secret", "a1b2c3d4e5f6g7h8i9"].join("_")],
   ])("finds a %s and names the file", (_, secret) => {
     const found = scanHistory(diff(secret));
     expect(found).toHaveLength(1);

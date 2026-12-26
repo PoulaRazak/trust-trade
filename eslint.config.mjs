@@ -22,7 +22,7 @@ export const layerRules = [
     files: ["app/**", "components/**"],
     deny: [
       "^@/modules/(?![^/]+/(application|contracts)(/|$))",
-      "^@/platform/(db|config)(/|$)",
+      "^@/platform/(auth|db|config)(/|$)",
       "^(\\.\\.?/)+([^/]+/)*(platform|modules)(/|$)",
     ],
     message: "Presentation uses application code, contracts and the shared kernel only.",
@@ -32,7 +32,7 @@ export const layerRules = [
     deny: [
       "^@/modules/(?![^/]+/contracts(/|$))",
       "^@/(app|components|i18n)(/|$)",
-      "^@/platform/(db|config)(/|$)",
+      "^@/platform/(auth|db|config)(/|$)",
       "^(\\.\\./)+(?!\\.\\./|(data|contracts)(/|$))",
     ],
     message: "Application code uses its own data and contracts, other modules' contracts and the kernel.",
@@ -40,15 +40,20 @@ export const layerRules = [
   {
     files: ["modules/*/data/**"],
     deny: [
-      onlyPlatform("db|errors|logging"),
+      onlyPlatform("auth|db|errors|logging"),
       "^(\\.\\./)+(?!\\.\\./|contracts(/|$))",
     ],
-    message: "Data access uses platform/db, errors, logging and its own contracts.",
+    message: "Data access uses platform/auth, db, errors, logging and its own contracts.",
   },
   {
     files: ["platform/db/**"],
     deny: [onlyPlatform("db|config|errors|logging"), PARENT],
     message: "platform/db uses platform/config, errors and logging only.",
+  },
+  {
+    files: ["platform/auth/**"],
+    deny: [onlyPlatform("auth|config|errors|logging"), PARENT],
+    message: "platform/auth uses platform/config, errors and logging only.",
   },
   {
     files: ["platform/config/**"],
@@ -67,8 +72,11 @@ export const layerRules = [
   },
   {
     files: ["proxy.ts"],
-    deny: ["^@/(platform|modules)(/|$)", "^\\./(platform|modules)(/|$)"],
-    message: "proxy.ts imports nothing shared.",
+    deny: [
+      "^@/(?!platform/auth/refresh$)(platform|modules)(/|$)",
+      "^\\./(?!platform/auth/refresh$)(platform|modules)(/|$)",
+    ],
+    message: "proxy.ts uses platform/auth/refresh only.",
   },
 ];
 

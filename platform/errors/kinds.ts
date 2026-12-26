@@ -23,6 +23,8 @@ export const FIELD_CODES = [
   "too_long",
   "invalid_format",
   "invalid_option",
+  "reserved",
+  "already_used",
 ] as const;
 export type FieldCode = (typeof FIELD_CODES)[number];
 

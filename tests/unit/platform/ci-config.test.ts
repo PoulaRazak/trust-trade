@@ -40,6 +40,14 @@ describe("check scripts and CI workflow", () => {
     }
   });
 
+  test("the e2e job tests the public pages before it starts the stack", () => {
+    const job = jobs.find((text) => text.trimStart().startsWith("e2e:")) ?? "";
+    const steps = ["--project=chromium", "npm run db:start", "npm run test:e2e:accounts", "npm run db:stop"];
+    const places = steps.map((step) => job.indexOf(step));
+    expect(places.every((place) => place > 0)).toBe(true);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+  });
+
   test("actions are pinned: first-party by major tag, third-party by commit", () => {
     const uses = [...workflow.matchAll(/uses:\s*(\S+)/g)].map((match) => match[1]);
     expect(uses.length).toBeGreaterThan(0);

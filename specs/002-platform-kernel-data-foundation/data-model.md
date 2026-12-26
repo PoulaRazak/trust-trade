@@ -90,7 +90,7 @@ A structured event written as one JSON line to standard output.
 | `Log Entry.status` | Integer HTTP status |
 | `Log Entry.durationMs` | Non-negative integer |
 | `Log Entry.environment` | `Environment.Name` value |
-| `Log Entry.securityEvent` | One of `auth.sign_in_failed`, `access.denied`, `evidence.accessed` (catalogue grows by reviewed change) |
+| `Log Entry.securityEvent` | One of `auth.sign_in_failed`, `auth.rate_limited`, `access.denied`, `evidence.accessed` (catalogue grows by reviewed change) |
 | `Log Entry.droppedFieldCount` | Integer count of fields removed because they were not on this list |
 
 Rules:

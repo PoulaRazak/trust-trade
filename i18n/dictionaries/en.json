@@ -45,7 +45,86 @@
       "tooShort": "This is too short.",
       "tooLong": "This is too long.",
       "invalidFormat": "This is not in the expected format.",
-      "invalidOption": "Choose one of the available options."
+      "invalidOption": "Choose one of the available options.",
+      "reserved": "This is not available. Please choose something else.",
+      "alreadyUsed": "This is already in use."
+    }
+  },
+  "account": {
+    "nav": {
+      "signIn": "Sign in",
+      "account": "Account",
+      "signOut": "Sign out"
+    },
+    "fields": {
+      "displayName": "Display name",
+      "displayNameHint": "2 to 50 characters. It can be shown publicly and does not have to be your real name.",
+      "email": "Email address",
+      "password": "Password",
+      "passwordHint": "At least 8 characters."
+    },
+    "fieldErrors": {
+      "displayName": {
+        "required": "Enter a display name.",
+        "tooShort": "Use at least 2 characters.",
+        "tooLong": "Use 50 characters or fewer.",
+        "invalidFormat": "Remove hidden characters or line breaks.",
+        "reserved": "This name looks official, so it can't be used. Choose another one."
+      },
+      "email": {
+        "required": "Enter your email address.",
+        "invalidFormat": "Enter an email address in the format name@example.com.",
+        "alreadyUsed": "This email already has an account."
+      },
+      "password": {
+        "required": "Enter a password.",
+        "tooShort": "Use at least 8 characters.",
+        "tooLong": "This password is too long. Use up to 72 English letters or about 36 Arabic letters."
+      }
+    },
+    "summary": "Check the following:",
+    "wait": {
+      "title": "Try again later",
+      "body": "There were too many attempts. Wait a while, then try again."
+    },
+    "goTo": "Continue",
+    "signUp": {
+      "title": "Create an account",
+      "submit": "Create account",
+      "haveAccount": "Already have an account?",
+      "sentTitle": "Check your email",
+      "sentBody": "We sent a link to {email}. Open it to confirm your address. It works for 24 hours."
+    },
+    "resend": {
+      "title": "Send a new confirmation email",
+      "body": "Enter the address you signed up with.",
+      "submit": "Send email",
+      "sentTitle": "Check your email",
+      "sentBody": "If this address has an account that still needs to be confirmed, a new link is on its way. You can ask for one a minute."
+    },
+    "confirm": {
+      "title": "Confirm your email address",
+      "body": "Press the button to finish creating your account.",
+      "submit": "Confirm my email",
+      "invalidTitle": "This link no longer works",
+      "invalidBody": "It has expired, was already used, or was replaced by a newer one."
+    },
+    "signIn": {
+      "title": "Sign in",
+      "submit": "Sign in",
+      "noAccount": "No account yet?",
+      "confirmed": "Your email is confirmed. You can sign in now.",
+      "rejectedTitle": "Sign-in failed",
+      "rejectedBody": "The email address or password is not correct.",
+      "confirmFirstTitle": "Confirm your email first",
+      "confirmFirstBody": "Open the link we sent you, or ask for a new one."
+    },
+    "own": {
+      "title": "Your account",
+      "createdAt": "Account created",
+      "emailConfirmed": "Email confirmed",
+      "signOutFailedTitle": "You are still signed in",
+      "signOutFailedBody": "We could not sign you out. Please try again."
     }
   },
   "plurals": {

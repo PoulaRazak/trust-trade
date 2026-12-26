@@ -10,6 +10,12 @@ export default defineConfig({
   resolve: { alias: { "server-only": local("./tests/fixtures/empty-module.ts") } },
   test: {
     environment: "node",
+    // Fake settings, so that code reading `platform/config` can run.
+    env: {
+      SUPABASE_URL: "http://127.0.0.1:54321",
+      SUPABASE_PUBLISHABLE_KEY: "PUBLISHABLE_KEY",
+      ATTEMPT_HASH_KEY: "for-tests-only-never-a-real-key-000",
+    },
     include: ["tests/db/**/*.test.ts"],
     fileParallelism: false,
     testTimeout: 60_000,

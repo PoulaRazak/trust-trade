@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { ALLOWED_TABLES } from "./allowed-tables";
+import { ALLOWED_PRIVATE_TABLES, ALLOWED_TABLES } from "./allowed-tables";
 import { applyMigrations, createDatabase, fingerprint, migrationFiles } from "./helpers";
 
 describe("replay", () => {
@@ -13,7 +13,11 @@ describe("replay", () => {
         const structure = await fingerprint(database.sql);
         const tables = structure.tables as { schemaname: string; tablename: string }[];
         expect(
-          tables.filter((row) => row.schemaname !== "public" || !ALLOWED_TABLES.includes(row.tablename)),
+          tables.filter((row) =>
+            row.schemaname === "public"
+              ? !ALLOWED_TABLES.includes(row.tablename)
+              : !ALLOWED_PRIVATE_TABLES.includes(`${row.schemaname}.${row.tablename}`),
+          ),
         ).toEqual([]);
         results.push(JSON.stringify(structure));
       } finally {

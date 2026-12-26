@@ -9,8 +9,9 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:e2e:accounts": "node scripts/test-accounts.mjs",
     "check": "npm run lint && npm run build && npm run test",
-    "db:start": "supabase start -x kong",
+    "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:new": "supabase migration new",
@@ -20,6 +21,8 @@
     "check:ci": "npm run check && npm run check:secrets && npm run check:migrations && npm run test:db"
   },
   "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
     "next": "16.5.1",
     "postgres": "4.3.0",
     "react": "19.3.1",

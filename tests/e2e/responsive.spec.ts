@@ -15,15 +15,19 @@ for (const width of [320, 375, 768, 1024, 1440, 1920]) {
       await expect(async () => {
         const links = await page.getByRole("banner").getByRole("link").all();
         const boxes = await Promise.all(links.map((link) => link.boundingBox()));
-        expect(boxes).toHaveLength(path === "/fr" ? 0 : 2);
-        if (boxes.length === 0) return;
-        const [a, b] = boxes;
-        const overlaps =
-          a!.x < b!.x + b!.width &&
-          b!.x < a!.x + a!.width &&
-          a!.y < b!.y + b!.height &&
-          b!.y < a!.y + a!.height;
-        expect(overlaps).toBe(false);
+        expect(boxes).toHaveLength(path === "/fr" ? 0 : 3); // name, account, language
+        const overlaps = boxes.flatMap((a, index) =>
+          boxes
+            .slice(index + 1)
+            .filter(
+              (b) =>
+                a!.x < b!.x + b!.width &&
+                b!.x < a!.x + a!.width &&
+                a!.y < b!.y + b!.height &&
+                b!.y < a!.y + a!.height,
+            ),
+        );
+        expect(overlaps).toEqual([]);
       }).toPass();
     });
   }

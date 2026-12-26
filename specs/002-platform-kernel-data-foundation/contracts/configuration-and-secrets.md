@@ -4,7 +4,7 @@
 
 ## Settings
 
-Defined in `data-model.md` (Environment, Settings): `APP_ENV` (required), `DATABASE_URL` (required, secret), `LOG_LEVEL` (optional).
+Defined in `data-model.md` (Environment, Settings): `APP_ENV` (required), `DATABASE_URL` (required, secret), `LOG_LEVEL` (optional). Spec 003 adds `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `ATTEMPT_HASH_KEY` (secret) and `CLIENT_IP_HEADER` (required outside local), defined in its `data-model.md`. All are server-only.
 
 ## Loading and start-up check
 
@@ -45,7 +45,7 @@ Tests (`tests/unit/platform/env-files.test.ts`):
 | Mode | Searches | For |
 |---|---|---|
 | `--build` | `.next/static/**` and `public/**` | The value of every server-only setting present in the environment (length 8 or more) and the sentinel `TT_SECRET_SENTINEL` |
-| `--history` | `git log -p --all` | The sentinel and high-confidence patterns: private key headers, connection strings with a password, JWT-shaped tokens |
+| `--history` | `git log -p --all` | The sentinel and high-confidence patterns: private key headers, connection strings with a password, JWT-shaped tokens, Supabase secret keys |
 
 - CI sets `TT_SECRET_SENTINEL` to a random value during the build, so a leak into browser output is detected.
 - The scan prints the file and the pattern name that matched, never the matched value.

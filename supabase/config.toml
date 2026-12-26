@@ -1,7 +1,8 @@
-# Local stack for this repository: the database only. Every other service is off
-# so that start-up stays within the CI time budget (plan Decision 10).
+# Local stack for this repository: the database, sign-in (with its gateway) and a test
+# inbox. Every other service is off, to save start-up time and memory.
 project_id = "trust-trade"
 
+# The Data API stays off: our server reads the database directly.
 [api]
 enabled = false
 
@@ -23,14 +24,36 @@ enabled = false
 [studio]
 enabled = false
 
+# Catches every email. Nothing is ever delivered.
 [local_smtp]
-enabled = false
+enabled = true
 
 [storage]
 enabled = false
 
 [auth]
-enabled = false
+enabled = true
+site_url = "http://localhost:3000"
+minimum_password_length = 8
+
+# Our server is one visitor to Supabase. High here only so that the tests can run;
+# the limits people meet are ours (specs/003, research Decision 6).
+[auth.rate_limit]
+email_sent = 1000
+sign_in_sign_ups = 1000
+token_refresh = 1000
+token_verifications = 1000
+
+[auth.email]
+enable_confirmations = true
+# 24 hours.
+otp_expiry = 86400
+# Our own limit is one a minute. Kept low so that it never refuses first.
+max_frequency = "1s"
+
+[auth.email.template.confirmation]
+subject = "{{ if eq .Data.language \"ar\" }}تأكيد بريدك الإلكتروني في Trust Trade{{ else }}Confirm your email address for Trust Trade{{ end }}"
+content_path = "./supabase/templates/confirmation.html"
 
 [edge_runtime]
 enabled = false

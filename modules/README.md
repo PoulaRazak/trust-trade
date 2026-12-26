@@ -1,6 +1,10 @@
 # Modules
 
-Product code goes here, one folder per module. No module exists yet: a later Spec creates the first.
+Product code goes here, one folder per module.
+
+| Module | Owns |
+|---|---|
+| `identity-access` | Accounts, sign-in, sessions and access rules ([contract](../specs/003-account-sign-up-sign-in/contracts/identity-access.md)) |
 
 ```text
 modules/<name>/
@@ -17,7 +21,7 @@ ESLint enforces this (`layerRules` in `eslint.config.mjs`).
 |---|---|
 | `app/`, `components/` | `modules/*/application`, `modules/*/contracts`, the shared kernel, `i18n`, `components` |
 | `modules/<m>/application/` | Its own `data` and `contracts`, other modules' `contracts`, the shared kernel |
-| `modules/<m>/data/` | `platform/db`, `platform/errors`, `platform/logging`, its own `contracts` |
+| `modules/<m>/data/` | `platform/db`, `platform/auth`, `platform/errors`, `platform/logging`, its own `contracts` |
 
 The shared kernel is `platform/errors`, `validation`, `logging` and `boundary`.
 

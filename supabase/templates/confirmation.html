@@ -1,0 +1,17 @@
+{{ $ar := eq .Data.language "ar" }}<!doctype html>
+<html lang="{{ if $ar }}ar{{ else }}en{{ end }}" dir="{{ if $ar }}rtl{{ else }}ltr{{ end }}">
+  <body style="margin: 0; padding: 24px; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #171717; background: #ffffff">
+    <p style="font-size: 20px; font-weight: bold">Trust Trade</p>
+    {{ if $ar }}
+    <p>لإكمال إنشاء حسابك، افتح الرابط التالي ثم اضغط زر التأكيد:</p>
+    <p><a href="{{ .SiteURL }}/ar/confirm-email?token_hash={{ .TokenHash }}" style="color: #1d4ed8">تأكيد البريد الإلكتروني</a></p>
+    <p>يعمل الرابط لمدة 24 ساعة ولمرة واحدة.</p>
+    <p>إذا لم تطلب إنشاء حساب، فتجاهل هذه الرسالة.</p>
+    {{ else }}
+    <p>To finish creating your account, open this link and press the confirm button:</p>
+    <p><a href="{{ .SiteURL }}/en/confirm-email?token_hash={{ .TokenHash }}" style="color: #1d4ed8">Confirm your email address</a></p>
+    <p>The link works once, for 24 hours.</p>
+    <p>If you did not ask for an account, ignore this email.</p>
+    {{ end }}
+  </body>
+</html>
