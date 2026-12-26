@@ -47,7 +47,8 @@
       "invalidFormat": "This is not in the expected format.",
       "invalidOption": "Choose one of the available options.",
       "reserved": "This is not available. Please choose something else.",
-      "alreadyUsed": "This is already in use."
+      "alreadyUsed": "This is already in use.",
+      "sameAsCurrent": "This is the same as the current one."
     }
   },
   "account": {

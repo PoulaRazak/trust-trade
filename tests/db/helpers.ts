@@ -48,6 +48,9 @@ const AUTH_STUB = `
     id uuid primary key default gen_random_uuid(),
     email text unique,
     raw_user_meta_data jsonb,
+    encrypted_password text,
+    recovery_token text,
+    recovery_sent_at timestamptz,
     email_confirmed_at timestamptz,
     created_at timestamptz not null default now()
   );

@@ -130,6 +130,8 @@ describe("logger", () => {
     ]);
     logSecurityEvent("auth.rate_limited");
     expect(entries()[1]).toMatchObject({ level: "warn", securityEvent: "auth.rate_limited" });
+    logSecurityEvent("auth.password_reset");
+    expect(entries()[2]).toMatchObject({ level: "warn", securityEvent: "auth.password_reset" });
     lines = [];
     logSecurityEvent("made.up" as SecurityEvent);
     expect(entries().filter((entry) => entry.securityEvent)).toEqual([]);

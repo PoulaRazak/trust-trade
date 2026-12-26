@@ -8,6 +8,7 @@ export type Level = (typeof LEVELS)[number];
 export const SECURITY_EVENTS = [
   "auth.sign_in_failed",
   "auth.rate_limited",
+  "auth.password_reset",
   "access.denied",
   "evidence.accessed",
 ] as const;

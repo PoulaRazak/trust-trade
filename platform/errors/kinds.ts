@@ -25,6 +25,7 @@ export const FIELD_CODES = [
   "invalid_option",
   "reserved",
   "already_used",
+  "same_as_current",
 ] as const;
 export type FieldCode = (typeof FIELD_CODES)[number];
 

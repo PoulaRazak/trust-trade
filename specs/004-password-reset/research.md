@@ -19,8 +19,9 @@ Run against the Supabase Auth version of the local stack (v2.199.0), in throwawa
 | Reset asked for an unconfirmed account | Supabase **would** send a reset link, so we must check first |
 | Language of the request in the reset email | Works through the redirect address. See Decision 8 |
 | `for share` lock and a trigger on `auth.users` | Allowed for our database user |
+| The installed CLI accepts the notice settings in `config.toml` | Yes: after a restart the sign-in service has the notice turned on, with our template |
 
-Not checked: that the installed CLI accepts the notice settings in `config.toml`. Its program contains the setting group; the first task proves it.
+The installed Next.js guides were read again on 2026-12-26. Nothing differs from the plan.
 
 ## Decision 1: Who does what
 
@@ -35,7 +36,7 @@ Not checked: that the installed CLI accepts the notice settings in `config.toml`
 
 ## Decision 3: Asking for a link
 
-- **Decision**: count the request, check that the sign-in service answers, reply, and only then look the address up and send. A confirmed account gets a reset email. An unconfirmed one gets a confirmation email under the limits of Spec 003. Otherwise nothing is sent.
+- **Decision**: check that the sign-in service answers, count the request, reply, and only then look the address up and send. A confirmed account gets a reset email. An unconfirmed one gets a confirmation email under the limits of Spec 003. Otherwise nothing is sent.
 - **Rationale**: everything before the reply is the same for every address, so neither text nor time tells who has an account (FR-002).
 - **Known limit**: a failure of only the email service happens after the reply. It is logged and the request is not counted, but the person sees "check your email". Showing it would reveal that the address has an account. "Send again" in Spec 003 works the same way.
 

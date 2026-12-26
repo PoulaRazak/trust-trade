@@ -1,0 +1,17 @@
+{{ $ar := eq .Data.language "ar" }}{{ if eq .RedirectTo "https://language.invalid/ar" }}{{ $ar = true }}{{ else if eq .RedirectTo "https://language.invalid/en" }}{{ $ar = false }}{{ end }}<!doctype html>
+<html lang="{{ if $ar }}ar{{ else }}en{{ end }}" dir="{{ if $ar }}rtl{{ else }}ltr{{ end }}">
+  <body style="margin: 0; padding: 24px; font-family: Arial, sans-serif; font-size: 16px; line-height: 1.6; color: #171717; background: #ffffff">
+    <p style="font-size: 20px; font-weight: bold">Trust Trade</p>
+    {{ if $ar }}
+    <p>طلبت تعيين كلمة مرور جديدة. افتح الرابط التالي لاختيارها:</p>
+    <p><a href="{{ .SiteURL }}/ar/reset-password?token_hash={{ .TokenHash }}" style="color: #1d4ed8">تعيين كلمة مرور جديدة</a></p>
+    <p>يعمل الرابط لمدة ساعة واحدة ولمرة واحدة.</p>
+    <p>إذا لم تطلب ذلك، فتجاهل هذه الرسالة. لن يتغيّر شيء في حسابك.</p>
+    {{ else }}
+    <p>You asked to set a new password. Open this link to choose one:</p>
+    <p><a href="{{ .SiteURL }}/en/reset-password?token_hash={{ .TokenHash }}" style="color: #1d4ed8">Set a new password</a></p>
+    <p>The link works once, for 1 hour.</p>
+    <p>If you did not ask for this, ignore this email. Nothing in your account will change.</p>
+    {{ end }}
+  </body>
+</html>

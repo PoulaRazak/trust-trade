@@ -35,9 +35,9 @@ description: "Task list for Password Reset"
 
 **Purpose**: Prove the one untested fact, and have both emails ready.
 
-- [ ] T001 Re-read the installed Next.js guides on forms, `after`, `headers` and `io` in `node_modules/next/dist/docs/`, as `AGENTS.md` requires. Note any difference from the plan in `specs/004-password-reset/research.md`.
-- [ ] T002 Write `supabase/templates/recovery.html` and `supabase/templates/password-changed.html` in the style of `supabase/templates/confirmation.html`, following Pages "Emails". Choose the language as in Decision 8: the reset email from the redirect address, else the saved language; the notice from the saved language only.
-- [ ] T003 In `supabase/config.toml`, add both templates with subjects in both languages, turn on the "password changed" notice, and allow exactly the two language addresses of Decision 8. Restart with `npm run db:stop` and `npm run db:start`, which keep local data. Prove that the local sign-in service has the notice turned on, and record it in `specs/004-password-reset/research.md` under "Checked on this computer". (depends on T002)
+- [X] T001 Re-read the installed Next.js guides on forms, `after`, `headers` and `io` in `node_modules/next/dist/docs/`, as `AGENTS.md` requires. Note any difference from the plan in `specs/004-password-reset/research.md`.
+- [X] T002 Write `supabase/templates/recovery.html` and `supabase/templates/password-changed.html` in the style of `supabase/templates/confirmation.html`, following Pages "Emails". Choose the language as in Decision 8: the reset email from the redirect address, else the saved language; the notice from the saved language only.
+- [X] T003 In `supabase/config.toml`, add both templates with subjects in both languages, turn on the "password changed" notice, and allow exactly the two language addresses of Decision 8. Restart with `npm run db:stop` and `npm run db:start`, which keep local data. Prove that the local sign-in service has the notice turned on, and record it in `specs/004-password-reset/research.md` under "Checked on this computer". (depends on T002)
 
 **🛑 Stop point**: If the installed CLI refuses the notice settings, stop and tell the project owner. FR-008 then needs another way to send that email.
 
@@ -49,13 +49,13 @@ description: "Task list for Password Reset"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T004 [P] Add failing cases for the field code `same_as_current` and the security event `auth.password_reset` to `tests/unit/platform/errors.test.ts`, `tests/unit/platform/error-keys.test.ts` and `tests/unit/platform/logging.test.ts`.
-- [ ] T005 Add the field code to `platform/errors/kinds.ts`, its general message to `i18n/dictionaries/ar.json` and `i18n/dictionaries/en.json`, and the event to `platform/logging/fields.ts`. (depends on T004)
-- [ ] T006 [P] Add the columns `encrypted_password`, `recovery_token` and `recovery_sent_at` to the test copy of `auth.users` in `tests/db/helpers.ts`.
-- [ ] T007 Write failing tests in `tests/db/password-reset-schema.test.ts`: changing `encrypted_password` deletes every session row of that account and of no other; an update that keeps the same value, or changes another column, deletes none; a rolled-back change deletes none; no API role may run the new function; the two new values of `data-model.md` `Attempt.kind` are accepted and an unknown one is refused; the hourly job removes the new kinds. (depends on T006)
-- [ ] T008 Create `supabase/migrations/<timestamp>_password_reset.sql` with `npm run db:new password_reset`, wrapped in `begin;` and `commit;`: `data-model.md` `Attempt.kind`, `Attempt.address_hash` with its index, and the trigger with its function from `data-model.md` "Account: password change". Apply it with `npx supabase migration up`, which keeps local data. (depends on T007)
-- [ ] T009 Add failing cases to `tests/db/attempts.test.ts`: the limits of `data-model.md` `Attempt.kind` `reset_address` and `reset_source`, including parallel requests; `undo`; `sign_in` stores `data-model.md` `Attempt.address_hash` and the other kinds leave it empty; clearing by address removes `sign_in` rows from every source, and no other address or kind. (depends on T008)
-- [ ] T010 Extend `modules/identity-access/data/attempts.ts` with the two kinds, `address_hash` for `sign_in`, and `clearSignInAttempts(email)`. Pass the address from `modules/identity-access/application/sign-in.ts` if the function needs it separately. (depends on T009)
+- [X] T004 [P] Add failing cases for the field code `same_as_current` and the security event `auth.password_reset` to `tests/unit/platform/errors.test.ts`, `tests/unit/platform/error-keys.test.ts` and `tests/unit/platform/logging.test.ts`.
+- [X] T005 Add the field code to `platform/errors/kinds.ts`, its general message to `i18n/dictionaries/ar.json` and `i18n/dictionaries/en.json`, and the event to `platform/logging/fields.ts`. (depends on T004)
+- [X] T006 [P] Add the columns `encrypted_password`, `recovery_token` and `recovery_sent_at` to the test copy of `auth.users` in `tests/db/helpers.ts`.
+- [X] T007 Write failing tests in `tests/db/password-reset-schema.test.ts`: changing `encrypted_password` deletes every session row of that account and of no other; an update that keeps the same value, or changes another column, deletes none; a rolled-back change deletes none; no API role may run the new function; the two new values of `data-model.md` `Attempt.kind` are accepted and an unknown one is refused; the hourly job removes the new kinds. (depends on T006)
+- [X] T008 Create `supabase/migrations/<timestamp>_password_reset.sql` with `npm run db:new password_reset`, wrapped in `begin;` and `commit;`: `data-model.md` `Attempt.kind`, `Attempt.address_hash` with its index, and the trigger with its function from `data-model.md` "Account: password change". Apply it with `npx supabase migration up`, which keeps local data. (depends on T007)
+- [X] T009 Add failing cases to `tests/db/attempts.test.ts`: the limits of `data-model.md` `Attempt.kind` `reset_address` and `reset_source`, including parallel requests; `undo`; `sign_in` stores `data-model.md` `Attempt.address_hash` and the other kinds leave it empty; clearing by address removes `sign_in` rows from every source, and no other address or kind. (depends on T008)
+- [X] T010 Extend `modules/identity-access/data/attempts.ts` with the two kinds, `address_hash` for `sign_in`, and `clearSignInAttempts(email)`. Pass the address from `modules/identity-access/application/sign-in.ts` if the function needs it separately. (depends on T009)
 
 **Checkpoint**: `npm run test:db` and `npm test` pass, and sign-in works as before.
 
