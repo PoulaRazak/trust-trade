@@ -1,5 +1,6 @@
 import "server-only";
 import { isAuthRetryableFetchError } from "@supabase/supabase-js";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { AppError } from "@/platform/errors";
 import { statelessClient } from "./server-client";
@@ -29,6 +30,8 @@ export async function verifyToken(accessToken: string): Promise<VerifiedSession 
 export async function readSession(): Promise<VerifiedSession | null> {
   const accessToken = await readAccessToken((await cookies()).getAll());
   if (!accessToken) return null;
+  // A prefetch can prerender with cookies, and a prerender must not read the clock.
+  await io();
   const left = secondsLeft(accessToken);
   if (left === null) return null;
   if (left <= 0) throw new AppError("temporarily_unavailable");

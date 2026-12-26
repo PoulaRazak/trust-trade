@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { notFound } from "next/navigation";
 import { lang } from "next/root-params";
 import { GoTo } from "@/components/account/go-to";
@@ -30,6 +31,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/[lang]/a
     </Notice>
   );
 
+  // Reading the account can write a log line with the time, which a prerender must not do.
+  await io();
   const result = await handleBoundary("account.read", getOwnAccount);
   if (!result.ok) {
     if (result.error.kind === "not_signed_in") {
