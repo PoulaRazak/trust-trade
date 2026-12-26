@@ -74,7 +74,8 @@ someone who had access before loses it. The owner is told that the password chan
 - A signed-in person uses the reset: it works in the same way, and they must sign in again.
 - The person is waiting after 5 wrong passwords: the reset works, and they can sign in with the new password at once.
 - The person did not ask for the reset: ignoring the email changes nothing, and the email says so.
-- The account or email service is unavailable: the "temporarily unavailable" message is shown and nothing is reported as done.
+- The account service is unavailable: the "temporarily unavailable" message is shown and nothing is reported as done.
+- Only the email service is unavailable when a reset is requested: the usual "check your email" message is shown, because an error would reveal that the address has an account. The failure is recorded and the request is not counted. (Accepted by the Product Lead on 2026-12-26.)
 - The new password was saved but the notice email could not be sent: the reset still counts as completed and the failure is recorded.
 - The current password is entered as the new one: it is refused next to the field, nothing changes, and the link can still be used.
 - The form is submitted twice quickly: the password is changed once and the person sees a clear result.
