@@ -46,6 +46,8 @@ The installed Next.js guides were read again on 2026-12-26. Nothing differs from
 - **Rationale**: FR-005 says a refused password must not use up the link, and Supabase's own check comes too late. The other password rules are also checked first.
 - **Alternative**: compare hashes in the database. Rejected: it sends the password to the database, where statement logs could keep it.
 
+- **One at a time**: the service lets two requests at the same moment both use one link, which a test showed on 2026-12-26. So our code locks each link while it is used and checks it again inside the lock. The others get "this link no longer works".
+
 ## Decision 5: Ending every session
 
 - **Decision**: a trigger on `auth.users` deletes the account's rows in `internal.session_activity` when `encrypted_password` changes. Afterwards the code also ends Supabase's own sessions.

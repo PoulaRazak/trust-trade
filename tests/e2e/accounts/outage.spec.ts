@@ -1,5 +1,6 @@
 import {
-  expect, fillSignIn, header, LANGS, newEmail, OUTAGE, PASSWORD, readyAccount, signIn, test, texts,
+  expect, fillSignIn, header, LANGS, newEmail, OUTAGE, PASSWORD, readyAccount, resetPath,
+  signIn, test, texts,
 } from "./helpers";
 
 // OUTAGE is the same site with a sign-in service that can't be reached. Browsers share
@@ -25,6 +26,33 @@ for (const lang of LANGS) {
     await page.getByLabel(account.fields.email).fill(newEmail());
     await page.getByRole("button", { name: account.resend.submit }).click();
     await expect(page.getByRole("main").getByRole("alert")).toContainText(errors.temporarilyUnavailable);
+  });
+
+  test(`${lang}: a reset says the service is unavailable, and the link still works later`, async ({ page }) => {
+    const { forgot, reset } = account;
+    const alert = page.getByRole("main").getByRole("alert");
+    const email = await readyAccount();
+    const ask = async (origin: string) => {
+      await page.goto(`${origin}/${lang}/forgot-password`);
+      await page.getByLabel(account.fields.email).fill(email);
+      await page.getByRole("button", { name: forgot.submit }).click();
+    };
+    await ask(OUTAGE);
+    await expect(alert).toContainText(errors.temporarilyUnavailable);
+    // Not counted, so asking again at once works.
+    await ask("");
+    await expect(page.getByText(forgot.sentBody)).toBeVisible();
+
+    const path = await resetPath(email);
+    const save = async (origin: string) => {
+      await page.goto(origin + path);
+      await page.getByLabel(reset.newPassword).fill("another horse");
+      await page.getByRole("button", { name: reset.submit }).click();
+    };
+    await save(OUTAGE);
+    await expect(alert).toContainText(errors.temporarilyUnavailable);
+    await save("");
+    await expect(page.getByRole("heading", { name: reset.changedTitle })).toBeVisible();
   });
 
   test(`${lang}: the account page shows no data, and the session survives`, async ({ page }) => {

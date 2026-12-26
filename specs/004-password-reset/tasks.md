@@ -97,15 +97,15 @@ description: "Task list for Password Reset"
 
 ### Tests for User Story 2
 
-- [ ] T023 [P] [US2] Write failing tests in `tests/db/password-reset-protection.test.ts`: the answer is identical for confirmed, unconfirmed, unknown and limited addresses, and comes before any lookup; only a confirmed address gets a reset link, and an unconfirmed one gets a confirmation email within its own limit; two signed-in browsers are both refused afterwards; the notice arrives in the saved language, also when the reset used the other one, with a `forgot-password` link and no token; a wait after 5 wrong passwords ends after a reset, from every source, but not after only asking or opening the link; a failure to clear the wait does not undo the reset. (FR-002, FR-007 to FR-009, SC-002, SC-004)
-- [ ] T024 [P] [US2] Add failing cases to `tests/db/sign-in.test.ts`: a sign-in whose password check finished just before a password change is `rejected` and leaves no session row (Decision 6).
-- [ ] T025 [P] [US2] Write failing tests in `tests/db/password-reset-logs.test.ts`: over whole journeys, including refused and failed ones, captured logs hold no token, password or address; `auth.password_reset` and `auth.rate_limited` are recorded once each where due. (FR-010, FR-011, SC-005)
+- [X] T023 [P] [US2] Write failing tests in `tests/db/password-reset-protection.test.ts`: the answer is identical for confirmed, unconfirmed, unknown and limited addresses, and comes before any lookup; only a confirmed address gets a reset link, and an unconfirmed one gets a confirmation email within its own limit; two signed-in browsers are both refused afterwards; the notice arrives in the saved language, also when the reset used the other one, with a `forgot-password` link and no token; a wait after 5 wrong passwords ends after a reset, from every source, but not after only asking or opening the link; a failure to clear the wait does not undo the reset. (FR-002, FR-007 to FR-009, SC-002, SC-004)
+- [X] T024 [P] [US2] Add failing cases to `tests/db/sign-in.test.ts`: a sign-in whose password check finished just before a password change is `rejected` and leaves no session row (Decision 6).
+- [X] T025 [P] [US2] Write failing tests in `tests/db/password-reset-protection.test.ts` (planned as a file of its own): over whole journeys, including refused and failed ones, captured logs hold no token, password or address; `auth.password_reset` and `auth.rate_limited` are recorded once each where due. (FR-010, FR-011, SC-005)
 
 ### Implementation for User Story 2
 
-- [ ] T026 [US2] Change `openSession` in `modules/identity-access/data/sessions.ts` to compare the password digest under a row lock before saving the session (Decision 6). (depends on T024)
-- [ ] T027 [US2] In `modules/identity-access/application/reset-password.ts`, clear the sign-in wait after a completed reset, log a warning if that fails, and record `auth.password_reset`. In `modules/identity-access/application/request-password-reset.ts`, record `auth.rate_limited`. (FR-007, FR-011; depends on T010, T016, T023, T025)
-- [ ] T028 [US2] Extend `tests/e2e/accounts/password-reset.spec.ts`: two signed-in browsers are both sent to sign-in after a reset; the page is identical for a known and an unknown address; the reset page shows no account data. Extend `tests/e2e/accounts/outage.spec.ts`: both forms show "temporarily unavailable" and report nothing as done. (FR-002, FR-006, FR-013; depends on T022, T026, T027)
+- [X] T026 [US2] Change `openSession` in `modules/identity-access/data/sessions.ts` to compare the password digest under a row lock before saving the session (Decision 6). (depends on T024)
+- [X] T027 [US2] In `modules/identity-access/application/reset-password.ts`, clear the sign-in wait after a completed reset, log a warning if that fails, and record `auth.password_reset`. In `modules/identity-access/application/request-password-reset.ts`, record `auth.rate_limited`. (FR-007, FR-011; depends on T010, T016, T023, T025)
+- [X] T028 [US2] Extend `tests/e2e/accounts/password-reset.spec.ts`: two signed-in browsers are both sent to sign-in after a reset; the page is identical for a known and an unknown address; the reset page shows no account data. Extend `tests/e2e/accounts/outage.spec.ts`: both forms show "temporarily unavailable" and report nothing as done. (FR-002, FR-006, FR-013; depends on T022, T026, T027)
 
 **Checkpoint**: Both stories pass their independent tests.
 
@@ -150,7 +150,7 @@ description: "Task list for Password Reset"
 ```text
 T023 tests/db/password-reset-protection.test.ts
 T024 tests/db/sign-in.test.ts
-T025 tests/db/password-reset-logs.test.ts
+T025 tests/db/password-reset-protection.test.ts (with T023)
 ```
 
 Tests that use the local stack share one database and inbox, so write them in parallel but follow the run settings in `vitest.db.config.mts`.

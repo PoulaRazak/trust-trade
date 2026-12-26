@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import {
-  expect, expectAccessible, fillSignIn, header, LANGS, PASSWORD, readyAccount, resetPath, test,
-  texts, type Lang,
+  expect, expectAccessible, fillSignIn, header, LANGS, newEmail, noticePath, PASSWORD, readyAccount, resetPath,
+  signIn, test, texts, type Lang,
 } from "./helpers";
 
 const NEW = "another horse كلمة";
@@ -65,6 +65,36 @@ for (const lang of LANGS) {
       });
     });
   }
+
+  test(`${lang}: both signed-in browsers must sign in again, and the owner is told`, async ({
+    page, browser, extraHTTPHeaders, baseURL,
+  }) => {
+    const email = await readyAccount("Sara", lang);
+    const other = await browser.newContext({ extraHTTPHeaders, baseURL });
+    const second = await other.newPage();
+    for (const one of [page, second]) await signIn(one, lang, email);
+    // A signed-in person may ask too, and is not sent away.
+    await ask(page, lang, email);
+    await page.goto(await resetPath(email));
+    await save(page, lang, NEW);
+    await expect(page.getByRole("heading", { name: account.reset.changedTitle })).toBeVisible();
+    for (const one of [page, second]) {
+      await one.goto(`/${lang}/account`);
+      await expect(one).toHaveURL(/sign-in\?next=/);
+      await expect(one.getByRole("main")).not.toContainText(email);
+    }
+    expect(await noticePath(email)).toBe(`/${lang}/forgot-password`);
+    await other.close();
+  });
+
+  test(`${lang}: a stranger sees the same page for a known and an unknown address`, async ({ page }) => {
+    const seen = [];
+    for (const email of [await readyAccount(), newEmail()]) {
+      await ask(page, lang, email);
+      seen.push(await page.getByRole("main").innerHTML());
+    }
+    expect(seen[0]).toBe(seen[1]);
+  });
 
   test(`${lang}: the reset pages are accessible, titled and not for search engines, in every state`, async ({ page }) => {
     const check = async (title: string) => {

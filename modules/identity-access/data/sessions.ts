@@ -1,3 +1,4 @@
+import type { Sql } from "postgres";
 import {
   clearSessionCookie,
   readSession,
@@ -5,16 +6,39 @@ import {
   sessionClient,
   statelessClient,
   verifyToken,
+  type VerifiedSession,
 } from "@/platform/auth";
+import { withTransaction } from "@/platform/db";
 import type { CurrentUser } from "../contracts";
 import { mapProviderError } from "./provider-errors";
 import { run } from "./run";
+
+/** Changes whenever the password does. Never the stored hash itself. */
+const passwordMark = (sql: Sql) => sql`sha256(convert_to(encrypted_password, 'UTF8'))`;
+
+/**
+ * Saves the session unless the password changed since `mark` was read. The lock makes a
+ * change wait for this, and then it ends this session too (Spec 004 FR-007).
+ */
+const saveSession = (session: VerifiedSession, mark: Buffer | undefined) =>
+  withTransaction(async (tx) => {
+    const [account] = await tx`
+      select ${passwordMark(tx)} as mark from auth.users where id = ${session.userId} for share`;
+    if (!mark || !account?.mark?.equals(mark)) return false;
+    await tx`
+      insert into internal.session_activity (session_id, user_id)
+      values (${session.sessionId}, ${session.userId})`;
+    return true;
+  });
 
 /** Checks the password and, when it is right, opens a session in this browser. */
 export async function openSession(
   email: string,
   password: string,
 ): Promise<"opened" | "wrong" | "unconfirmed"> {
+  const [before] = await run(
+    (sql) => sql`select ${passwordMark(sql)} as mark from auth.users where email = ${email}`,
+  );
   const client = await sessionClient();
   const { data, error } = await client.auth.signInWithPassword({ email, password });
   if (error) {
@@ -26,11 +50,10 @@ export async function openSession(
   try {
     const session = await verifyToken(data.session.access_token);
     if (!session) throw mapProviderError(undefined);
-    await run(
-      (sql) => sql`
-        insert into internal.session_activity (session_id, user_id)
-        values (${session.sessionId}, ${session.userId})`,
-    );
+    if (!(await saveSession(session, before?.mark))) {
+      await clearSessionCookie();
+      return "wrong";
+    }
   } catch (failure) {
     await clearSessionCookie();
     throw failure;

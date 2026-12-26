@@ -1,6 +1,8 @@
+import { logger, logSecurityEvent } from "@/platform/logging";
 import { parseInput } from "@/platform/validation";
 import type { ResetPasswordResult } from "../contracts";
 import { newPasswordInput, tokenInput } from "../contracts/input";
+import { clearSignInAttempts } from "../data/attempts";
 import { findResetAddress, isCurrentPassword, savePassword } from "../data/password-reset";
 
 const DEAD: ResetPasswordResult = { ok: true, data: { status: "link_invalid" } };
@@ -33,6 +35,13 @@ export async function resetPassword(input: {
       error: { kind: "invalid_input", fieldErrors: { password: "same_as_current" } },
     };
   }
-  const saved = await savePassword(input.tokenHash as string, password);
-  return saved ? { ok: true, data: { status: "changed" } } : DEAD;
+  if (!(await savePassword(input.tokenHash as string, password))) return DEAD;
+  logSecurityEvent("auth.password_reset");
+  try {
+    await clearSignInAttempts(email);
+  } catch {
+    // The password is changed. At worst the person waits up to 15 minutes to sign in.
+    logger.warn("account.attempt_not_removed");
+  }
+  return { ok: true, data: { status: "changed" } };
 }

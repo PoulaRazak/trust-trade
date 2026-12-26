@@ -79,7 +79,7 @@ platform/
 ├── errors/           # + field code `same_as_current`
 └── logging/          # + security event `auth.password_reset`
 app/[lang]/(account)/ # + forgot-password/, reset-password/; actions.ts; link on sign-in
-components/account/   # + forgot-password-form.tsx, reset-password-form.tsx
+components/account/   # + reset-password-form.tsx (asking for a link reuses resend-form.tsx)
 i18n/dictionaries/    # + texts in ar.json and en.json
 next.config.ts        # Referrer-Policy also for reset-password
 supabase/
