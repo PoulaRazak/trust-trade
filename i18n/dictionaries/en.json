@@ -80,7 +80,8 @@
       "password": {
         "required": "Enter a password.",
         "tooShort": "Use at least 8 characters.",
-        "tooLong": "This password is too long. Use up to 72 English letters or about 36 Arabic letters."
+        "tooLong": "This password is too long. Use up to 72 English letters or about 36 Arabic letters.",
+        "sameAsCurrent": "This is your current password. Choose a different one."
       }
     },
     "summary": "Check the following:",
@@ -119,6 +120,23 @@
       "rejectedBody": "The email address or password is not correct.",
       "confirmFirstTitle": "Confirm your email first",
       "confirmFirstBody": "Open the link we sent you, or ask for a new one."
+    },
+    "forgot": {
+      "link": "Forgot password?",
+      "title": "Reset your password",
+      "body": "Enter your account's email address. We will send you a link to set a new password.",
+      "submit": "Send link",
+      "sentTitle": "Check your email",
+      "sentBody": "If this address has an account, an email is on its way. The link in it works for 1 hour. You can ask for one a minute."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "newPassword": "New password",
+      "submit": "Save new password",
+      "changedTitle": "Your password was changed",
+      "changedBody": "You were signed out on every device. Sign in with your new password.",
+      "justChanged": "If you have just changed your password, you can sign in.",
+      "askAgain": "Ask for a new link"
     },
     "own": {
       "title": "Your account",

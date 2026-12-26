@@ -23,7 +23,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/si
   const query = await searchParams;
   const next = safeReturnPath(query.next);
   const dictionary = await getDictionary();
-  const { fields, goTo, resend, signIn, signUp } = dictionary.account;
+  const { fields, forgot, goTo, resend, signIn, signUp } = dictionary.account;
   if (await isSignedIn()) return <GoTo href={next ?? `/${locale}/account`} label={goTo} />;
 
   return (
@@ -41,6 +41,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/[lang]/si
         next={next}
         resendHref={`/${locale}/resend-confirmation`}
       />
+      <TextLink href={`/${locale}/forgot-password`} label={forgot.link} />
       <p className="flex flex-wrap gap-x-2">
         {signIn.noAccount}
         <TextLink href={`/${locale}/sign-up`} label={signUp.title} />

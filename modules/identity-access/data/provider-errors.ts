@@ -2,6 +2,10 @@ import { AppError } from "@/platform/errors";
 
 type ProviderError = { status?: number; code?: string; name?: string };
 
+/** Expired, used and replaced links look the same. */
+export const isDeadLink = ({ status }: ProviderError) =>
+  status !== undefined && [400, 403, 404, 422].includes(status);
+
 /** The one place that turns a failure of the sign-in service into ours. */
 export function mapProviderError(error: unknown): AppError {
   if (error instanceof AppError) return error;

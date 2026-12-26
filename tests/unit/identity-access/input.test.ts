@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, test } from "vitest";
 import { normalizeEmail } from "@/modules/identity-access/application/normalize-email";
-import { confirmInput, signUpInput } from "@/modules/identity-access/contracts/input";
+import { newPasswordInput, resetRequestInput, signUpInput, tokenInput } from "@/modules/identity-access/contracts/input";
 import { parseInput } from "@/platform/validation";
 
 const valid = { displayName: "Sara", email: "sara@example.test", password: "long enough" };
@@ -61,5 +61,22 @@ describe("sign-up input", () => {
   });
 
   test.each(["", "a b", "../x", "x".repeat(201)])("refuses the link token %j", (tokenHash) =>
-    expect(parseInput(confirmInput, { tokenHash }).ok).toBe(false));
+    expect(parseInput(tokenInput, { tokenHash }).ok).toBe(false));
+});
+
+describe("password reset input", () => {
+  test.each([
+    ["7 characters", "1234567", "too_short"],
+    ["73 bytes", "x".repeat(73), "too_long"],
+    ["no value", undefined, "required"],
+  ])("refuses a new password of %s, as at sign-up", (_, password, code) =>
+    expect(parseInput(newPasswordInput, { password })).toMatchObject({ error: { fieldErrors: { password: code } } }));
+
+  test("keeps the new password exactly as entered", () => {
+    const input = { password: "  كلمة word  " };
+    expect(parseInput(newPasswordInput, input)).toEqual({ ok: true, data: input });
+  });
+
+  test.each([["not-an-address", "invalid_format"], [undefined, "required"]])("refuses the address %s", (email, code) =>
+    expect(parseInput(resetRequestInput, { email })).toMatchObject({ error: { fieldErrors: { email: code } } }));
 });
