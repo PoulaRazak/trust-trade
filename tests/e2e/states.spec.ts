@@ -40,7 +40,7 @@ for (const [from, to] of [
   test(`journey from ${from}: home, switch, unknown path`, async ({ page }) => {
     await page.goto(`/${from}`);
     await expect(page.locator("html")).toHaveAttribute("lang", from);
-    await page.locator("a[hreflang]").click();
+    await page.locator("a[hreflang]:visible").click();
     await expect(page.locator("html")).toHaveAttribute("lang", to);
     await expect(page.locator("html")).toHaveAttribute("dir", notFound[to].dir);
     await page.goto(`/${to}/does-not-exist`);

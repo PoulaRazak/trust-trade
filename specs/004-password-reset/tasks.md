@@ -113,11 +113,11 @@ description: "Task list for Password Reset"
 
 ## Phase 5: Polish & Cross-Cutting Concerns
 
-- [ ] T029 [P] Check that `tests/unit/identity-access/wording.test.ts` and `tests/unit/dictionaries.test.ts` cover the new texts and both new email templates, and extend them if not.
-- [ ] T030 [P] Update `README.md` with the reset flow and the new local email settings. Update the Phase 2 status in `docs/DEVELOPMENT_PHASES.md`.
+- [X] T029 [P] Check that `tests/unit/identity-access/wording.test.ts` and `tests/unit/dictionaries.test.ts` cover the new texts and both new email templates, and extend them if not.
+- [X] T030 [P] Update `README.md` with the reset flow and the new local email settings. Update the Phase 2 status in `docs/DEVELOPMENT_PHASES.md`.
 - [X] T031 If the project owner accepted the known limit of Decision 3, correct the "account or email service is unavailable" edge case in `specs/004-password-reset/spec.md` and close open item 5 in `specs/004-password-reset/plan.md`. If not, change the design before going on.
 - [ ] T032 Run every command in `specs/004-password-reset/quickstart.md` section 2, plus `npm run test:e2e -- --project=chromium`. Record the results in `specs/004-password-reset/checklists/manual-review.md`. Confirm that each CI job stays under 10 minutes. (depends on T028 to T030)
-- [ ] T033 Review the code against FR-001 to FR-014 and the Constitution (IV), and record each finding in `specs/004-password-reset/checklists/manual-review.md`. Then update `specs/004-password-reset/plan.md` and `specs/004-password-reset/research.md` where the code differs. (depends on T032)
+- [X] T033 Review the code against FR-001 to FR-014 and the Constitution (IV), and record each finding in `specs/004-password-reset/checklists/manual-review.md`. Then update `specs/004-password-reset/plan.md` and `specs/004-password-reset/research.md` where the code differs. (depends on T032)
 - [ ] T034 A second person reviews the security parts of Specs 003 and 004 and records it in `specs/004-password-reset/checklists/manual-review.md`. (depends on T033)
 - [ ] T035 A person does the hand checks of `specs/004-password-reset/quickstart.md` section 3 together with T063 of `specs/003-account-sign-up-sign-in/tasks.md`, and records them in the `checklists/manual-review.md` of each Spec. (depends on T033)
 
